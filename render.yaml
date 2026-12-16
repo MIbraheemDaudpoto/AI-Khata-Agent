@@ -25,7 +25,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: KHATA_MODEL
-        value: gemini-3.8-flash
+        value: gemini-3.5-flash-lite
 
   - type: web
     name: khata-root-agent
@@ -38,7 +38,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: KHATA_MODEL
-        value: gemini-3.8-flash
+        value: gemini-3.5-flash-lite
       # Set this to the recovery service URL after its first deploy,
       # e.g. https://khata-recovery-agent.onrender.com
       - key: RECOVERY_AGENT_URL

@@ -21,7 +21,7 @@ const API_BASE =
 const SHOP_ID_KEY = "khata_shop_id";
 const SESSION_ID_KEY = "khata_session_id";
 const BACKUP_COPIED_KEY = "khata_backup_copied";
-const AGENT_TIMEOUT_MS = 50000;
+const AGENT_TIMEOUT_MS = 120000;
 
 export const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -228,7 +228,7 @@ export async function sendToAgent(
         throw err;
       }
       throw new Error(
-        "Jawab aane mein zyada waqt lag gaya (50s timeout). Meherbani karke dobara koshish karein."
+        "Jawab aane mein zyada waqt lag gaya (120s timeout). Meherbani karke dobara koshish karein."
       );
     }
     throw err;
@@ -513,7 +513,7 @@ export async function streamAgent(
         throw err;
       }
       throw new Error(
-        "Jawab aane mein zyada waqt lag gaya (50s timeout). Meherbani karke dobara koshish karein."
+        "Jawab aane mein zyada waqt lag gaya (120s timeout). Meherbani karke dobara koshish karein."
       );
     }
     throw err;

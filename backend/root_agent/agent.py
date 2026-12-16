@@ -29,6 +29,8 @@ import httpx
 from dotenv import load_dotenv
 from google.adk.agents import Agent
 from google.adk.agents.remote_a2a_agent import AGENT_CARD_WELL_KNOWN_PATH, RemoteA2aAgent
+from google.adk.models import Gemini
+from google.genai import types as genai_types
 from pydantic import BaseModel
 
 from backend.db import (
@@ -676,9 +678,29 @@ A short, natural 1-2 sentence spoken summary in Urdu script (اردو) ONLY — 
 </spoken>
 """
 
+def _khata_model() -> Gemini:
+    """Gemini model with SDK-level retries for transient 429/503 spikes.
+
+    Free-tier Gemini frequently returns 503 UNAVAILABLE ("high demand");
+    retrying inside the SDK with backoff turns most of those into a
+    slightly slower successful reply instead of a failed turn.
+    """
+    return Gemini(
+        model=os.getenv("KHATA_MODEL", "gemini-3.5-flash-lite"),
+        retry_options=genai_types.HttpRetryOptions(
+            attempts=6,
+            initial_delay=2.0,
+            max_delay=30.0,
+            exp_base=2.0,
+            jitter=1.0,
+            http_status_codes=[429, 500, 502, 503, 504],
+        ),
+    )
+
+
 root_agent = Agent(
     name="khata_root_agent",
-    model=os.getenv("KHATA_MODEL", "gemini-2.5-flash"),
+    model=_khata_model(),
     description=(
         "Main Pakistani kiryana khata assistant staging udhaar, wasooli payments, and "
         "Roznamcha shop expense proposals, handling parcha/bill vision scanning, disambiguation, "
