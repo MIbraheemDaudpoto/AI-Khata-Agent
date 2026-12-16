@@ -289,10 +289,22 @@ def _synthesize_edge_tts_sync(text: str) -> str | None:
                 chunks.append(chunk["data"])
         return b"".join(chunks)
 
-    audio = asyncio.run(_collect())
-    if not audio:
-        return None
-    return base64.b64encode(audio).decode("ascii")
+    # The Edge speech endpoint occasionally drops a connection; a couple of
+    # quick retries keep the natural voice instead of falling back to the
+    # browser's robotic built-in voice.
+    last_error: Exception | None = None
+    for attempt in range(3):
+        try:
+            audio = asyncio.run(_collect())
+            if audio:
+                return base64.b64encode(audio).decode("ascii")
+        except Exception as exc:  # noqa: BLE001 - retried below
+            last_error = exc
+        if attempt < 2:
+            time.sleep(1.0 + attempt)
+    if last_error is not None:
+        raise last_error
+    return None
 
 
 def _synthesize_urdu_tts_sync(text: str) -> str | None:
