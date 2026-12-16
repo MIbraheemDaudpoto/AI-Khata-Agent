@@ -1,0 +1,45 @@
+# Khata Agent — free deployment blueprint for Render (backend services).
+# Frontend deploys separately on Vercel (root directory: frontend).
+#
+# How to use:
+#   1. Push this project to GitHub.
+#   2. Render Dashboard -> New -> Blueprint -> select the repo.
+#      Render reads this file and creates both services on the free plan.
+#   3. When asked, enter GEMINI_API_KEY (free key from Google AI Studio)
+#      for both services.
+#   4. After khata-recovery-agent is live, copy its URL
+#      (e.g. https://khata-recovery-agent.onrender.com) into the
+#      RECOVERY_AGENT_URL env var of khata-root-agent and redeploy it.
+#   5. Deploy the frontend on Vercel with
+#      NEXT_PUBLIC_API_URL=https://khata-root-agent.onrender.com
+#      (use the actual URL Render gave the root service).
+
+services:
+  - type: web
+    name: khata-recovery-agent
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.recovery
+    dockerContext: ./backend
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: KHATA_MODEL
+        value: gemini-3.8-flash
+
+  - type: web
+    name: khata-root-agent
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.root
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: KHATA_MODEL
+        value: gemini-3.8-flash
+      # Set this to the recovery service URL after its first deploy,
+      # e.g. https://khata-recovery-agent.onrender.com
+      - key: RECOVERY_AGENT_URL
+        sync: false
