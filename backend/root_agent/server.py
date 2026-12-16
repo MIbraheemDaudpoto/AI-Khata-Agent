@@ -265,24 +265,67 @@ def _parse_agent_tags(raw_text: str, had_audio: bool) -> tuple[str | None, str, 
     return heard_text, reply_text, spoken_text
 
 
+_cloud_tts_unavailable = False
+
+
+def _synthesize_edge_tts_sync(text: str) -> str | None:
+    """Free Microsoft Edge neural Urdu voice — no API key or billing needed.
+
+    Used when Google Cloud TTS credentials are not configured (free/local
+    deployments), so spoken replies still sound natural instead of falling
+    back to the browser's robotic built-in voice.
+    """
+    import asyncio
+
+    import edge_tts
+
+    voice = os.getenv("KHATA_EDGE_TTS_VOICE", "ur-PK-AsadNeural")
+
+    async def _collect() -> bytes:
+        communicate = edge_tts.Communicate(text[:1200], voice)
+        chunks: list[bytes] = []
+        async for chunk in communicate.stream():
+            if chunk.get("type") == "audio" and chunk.get("data"):
+                chunks.append(chunk["data"])
+        return b"".join(chunks)
+
+    audio = asyncio.run(_collect())
+    if not audio:
+        return None
+    return base64.b64encode(audio).decode("ascii")
+
+
 def _synthesize_urdu_tts_sync(text: str) -> str | None:
-    """Synthesize Urdu MP3 audio via Google Cloud Text-to-Speech and return base64."""
+    """Synthesize Urdu MP3 audio and return base64.
+
+    Tries Google Cloud TTS (Aoede) first; if cloud credentials are missing
+    or the call fails, falls back to the free Edge neural Urdu voice.
+    Returns None only if both fail (frontend then uses browser speech).
+    """
+    global _cloud_tts_unavailable
     if not text or not text.strip():
         return None
-    voice_name = os.getenv("KHATA_TTS_VOICE", "ur-IN-Chirp3-HD-Aoede")
-    lang_code = "-".join(voice_name.split("-")[:2]) if "-" in voice_name else "ur-IN"
-    client = _get_tts_client()
-    response = client.synthesize_speech(
-        input=texttospeech.SynthesisInput(text=text[:1200]),
-        voice=texttospeech.VoiceSelectionParams(
-            language_code=lang_code,
-            name=voice_name,
-        ),
-        audio_config=texttospeech.AudioConfig(
-            audio_encoding=texttospeech.AudioEncoding.MP3,
-        ),
-    )
-    return base64.b64encode(response.audio_content).decode("ascii")
+    if not _cloud_tts_unavailable:
+        try:
+            voice_name = os.getenv("KHATA_TTS_VOICE", "ur-IN-Chirp3-HD-Aoede")
+            lang_code = "-".join(voice_name.split("-")[:2]) if "-" in voice_name else "ur-IN"
+            client = _get_tts_client()
+            response = client.synthesize_speech(
+                input=texttospeech.SynthesisInput(text=text[:1200]),
+                voice=texttospeech.VoiceSelectionParams(
+                    language_code=lang_code,
+                    name=voice_name,
+                ),
+                audio_config=texttospeech.AudioConfig(
+                    audio_encoding=texttospeech.AudioEncoding.MP3,
+                ),
+            )
+            return base64.b64encode(response.audio_content).decode("ascii")
+        except Exception:
+            # No cloud credentials/billing (free or local deployment):
+            # don't pay the failure latency on every turn.
+            _cloud_tts_unavailable = True
+    return _synthesize_edge_tts_sync(text)
 
 
 def _extract_text_parts(content: types.Content | None) -> str:

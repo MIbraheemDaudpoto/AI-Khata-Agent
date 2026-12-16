@@ -6,3 +6,4 @@ uvicorn
 google-genai
 python-dotenv
 google-cloud-texttospeech
+edge-tts
