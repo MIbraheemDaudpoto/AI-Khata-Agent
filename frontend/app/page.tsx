@@ -65,6 +65,12 @@ export default function KhataHomePage() {
     "checking" | "a2a_ready" | "connected" | "offline"
   >("checking");
   const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
+  // Cold-start wake-up indicator: free hosting sleeps when idle, so show
+  // honestly that the server is waking and how long it has taken so far.
+  const [wakeElapsedSec, setWakeElapsedSec] = useState(0);
+  const [wokeInSec, setWokeInSec] = useState<number | null>(null);
+  const [showLiveBanner, setShowLiveBanner] = useState(false);
+  const wakeStartRef = useRef<number>(0);
   const [todayPktDate, setTodayPktDate] = useState<string>("");
   const lastA2ASuccessRef = useRef<number | null>(null);
 
@@ -160,6 +166,41 @@ export default function KhataHomePage() {
       setHighlightedIds([]);
     }, 4000);
   }, []);
+
+  // Wake-up timer + health polling until the backend answers. The poll
+  // itself also wakes the sleeping free-tier server.
+  useEffect(() => {
+    if (wakeStartRef.current === 0) wakeStartRef.current = Date.now();
+    if (connectionStatus !== "checking") {
+      if (wokeInSec === null) {
+        const secs = Math.round((Date.now() - wakeStartRef.current) / 1000);
+        setWokeInSec(secs);
+        if (secs >= 4) {
+          setShowLiveBanner(true);
+          const hide = setTimeout(() => setShowLiveBanner(false), 8000);
+          return () => clearTimeout(hide);
+        }
+      }
+      return;
+    }
+    const tick = setInterval(() => {
+      setWakeElapsedSec(Math.round((Date.now() - wakeStartRef.current) / 1000));
+    }, 1000);
+    const poll = setInterval(() => {
+      fetchHealth()
+        .then((h) => {
+          if (h) {
+            setHealth(h);
+            markStatusFromHealth(h);
+          }
+        })
+        .catch(() => null);
+    }, 5000);
+    return () => {
+      clearInterval(tick);
+      clearInterval(poll);
+    };
+  }, [connectionStatus, wokeInSec, markStatusFromHealth]);
 
   const loadLedger = useCallback(async () => {
     const [h, custRes, ovRes, summaryRes, historyRes, txRes] = await Promise.all([
@@ -685,6 +726,46 @@ export default function KhataHomePage() {
 
       {/* Main Split-Screen Workspace Container */}
       <main className="mx-auto max-w-7xl px-3.5 sm:px-5 pt-4 space-y-5">
+        {/* Server wake-up / live status banner */}
+        {connectionStatus === "checking" && (
+          <div
+            data-testid="server-waking-banner"
+            className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950"
+            role="status"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-bold">
+                ⏳ Server jaag raha hai… ({wakeElapsedSec}s)
+              </p>
+              <p className="text-xs font-semibold text-amber-800">
+                Aam tor par ~1 minute lagta hai
+              </p>
+            </div>
+            <p className="mt-1 text-xs text-amber-900">
+              Ye prototype free hosting par hai, is liye server so jata hai jab
+              istemal na ho. Page band na karein — server live hote hi data khud
+              aa jayega aur yahan “Server Live hai” likha aa jayega.
+            </p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-amber-200">
+              <div
+                className="h-full rounded-full bg-amber-500 transition-all duration-1000"
+                style={{ width: `${Math.min(95, (wakeElapsedSec / 75) * 100)}%` }}
+              />
+            </div>
+          </div>
+        )}
+        {showLiveBanner && connectionStatus !== "checking" && (
+          <div
+            data-testid="server-live-banner"
+            className="rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-950"
+            role="status"
+          >
+            <p className="text-sm font-bold">
+              ✅ Server Live hai{wokeInSec !== null ? ` (${wokeInSec}s mein jaaga)` : ""} — ab
+              command bol ya likh sakte hain.
+            </p>
+          </div>
+        )}
         {/* HERO CARD — "Aaj ka Hisaab" (full-width, above everything else) */}
         {initialLoading || (!hasLoadedLedger && !ledgerLoadError) ? (
           <section
@@ -745,11 +826,11 @@ export default function KhataHomePage() {
                   />
                   <span>
                     {connectionStatus === "a2a_ready"
-                      ? "A2A Ready"
+                      ? "Server Live · A2A Ready"
                       : connectionStatus === "connected"
-                      ? "Connected"
+                      ? "Server Live"
                       : connectionStatus === "checking"
-                      ? "Checking…"
+                      ? `Server jaag raha hai… ${wakeElapsedSec}s`
                       : "Offline — dobara connect ho raha hai…"}
                   </span>
                   {lastCheckedAt && (
