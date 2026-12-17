@@ -425,15 +425,42 @@ def create_customer(
     area: str,
     phone: str = "",
     credit_limit: float = 5000.0,
+    details_confirmed: bool = False,
 ) -> dict[str, Any]:
     """Register a new kiryana customer in Firestore after checking for duplicates.
 
     Args:
         name: Full customer name (e.g. 'Abid Hussain').
-        area: Locality or street (e.g. 'Latifabad Unit 8').
+        area: Locality or street (e.g. 'Latifabad Unit 8'). Must be the area
+            the shopkeeper actually stated — never invent or assume one.
         phone: Optional Pakistani phone number (e.g. '+923001234567').
         credit_limit: Initial udhaar credit limit in PKR (default 5000).
+        details_confirmed: Set True ONLY after the shopkeeper has explicitly
+            confirmed the customer's name and area in this conversation.
+            If the area was not stated by the shopkeeper, ask first and
+            keep this False.
     """
+    if not area or not area.strip():
+        return {
+            "status": "needs_area",
+            "message": (
+                "Customer ka ilaqa (area) nahi bataya gaya. Pehle dukaan-daar se "
+                "poochein ke customer kis ilaqe se hai, phir create_customer dobara call karein. "
+                "Ilaqa khud se farz na karein."
+            ),
+        }
+    if not details_confirmed:
+        return {
+            "status": "needs_confirmation",
+            "message": (
+                f"Naya customer banane se pehle dukaan-daar se tasdeeq karein: "
+                f"naam '{name}', ilaqa '{area}'"
+                + (f", phone '{phone}'" if phone else ", phone nahi diya gaya")
+                + f", credit limit Rs. {credit_limit:,.0f}. "
+                "Agar dukaan-daar ne ilaqa khud nahi bataya tha to pehle ilaqa poochein — "
+                "khud se koi ilaqa farz na karein. Tasdeeq ke baad details_confirmed=True ke saath dobara call karein."
+            ),
+        }
     existing = find_customer(name)
     if existing.get("count", 0) > 0:
         norm_name = name.strip().lower()
@@ -666,6 +693,7 @@ STRICT GROUNDING, PROPOSAL STAGING & ANTI-HALLUCINATION RULES (MANDATORY):
 6. MULTIPLE MATCHES RULE: If `find_customer` returns `status == "multiple"` (for example, both "Bilal Latifabad" and "Bilal Naseem Nagar"), DO NOT call `propose_udhaar` or `propose_payment` yet. List the matching customers with their area and exact current balance from the tool output, and ask which one they mean.
 7. CREDIT LIMIT RULE: If `propose_udhaar` returns `over_limit_by > 0` (`new_balance > credit_limit`), clearly warn the shopkeeper in `<reply>` and `<spoken>` with the exact `new_balance`, `credit_limit`, and `over_limit_by` numbers and tell them to review before tapping **"Theek hai"** (say "Review karke Theek hai dabayein" in `<reply>` and "جائزہ لے کر ٹھیک ہے دبائیں۔" in `<spoken>`, NEVER say "Confirm").
 8. DELEGATION RULE: For overdue aging lists, WhatsApp recovery reminders, or "Aaj ka Hisaab" daily closing, delegate to `recovery_agent` via A2A.
+9. NEW CUSTOMER RULE (MANDATORY): NEVER invent or assume a new customer's area, phone, or credit limit. In particular, NEVER default the area to "Latifabad" or any other locality the shopkeeper did not say. If the shopkeeper asks to add a customer or record udhaar for someone not in the khata and has NOT stated the area, DO NOT call `create_customer` yet — first ask: "Ye naya customer hai. Kis ilaqe se hain? Aur phone number hai to woh bhi bata dein." Only after the shopkeeper states/confirms the area (and you repeat name + area back for confirmation) may you call `create_customer(..., details_confirmed=True)`. If `create_customer` returns `needs_area` or `needs_confirmation`, ask the shopkeeper exactly that and STOP — do not retry with invented details.
 
 OUTPUT FORMAT (MANDATORY):
 - If audio was sent, include `<heard>exact transcribed command or empty if unclear</heard>`.
