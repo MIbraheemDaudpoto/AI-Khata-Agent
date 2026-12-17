@@ -22,6 +22,7 @@ import {
   setShopId,
 } from "@/lib/api";
 import { exportRoznamchaCsv } from "@/lib/format";
+import { useToast } from "@/components/Toasts";
 import type { LedgerFeedTransaction } from "@/lib/types";
 
 interface DukaanBackupCardProps {
@@ -47,6 +48,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
   const [restoring, setRestoring] = useState(false);
 
   const cancelRestoreRef = useRef<HTMLButtonElement | null>(null);
+  const toast = useToast();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -92,6 +94,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
     }
     markBackupCopied();
     setBackupCopied(true);
+    toast.success("Backup code copy ho gaya — kisi safe jagah likh lein");
     setCopySuccessMsg(
       "Copy ho gaya — code kisi safe jagah likh lein / WhatsApp pe khud ko bhej lein"
     );
@@ -123,6 +126,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
         setRestoreError(
           "Ye code kisi dukaan se match nahi karta — code dobara check karein"
         );
+        toast.error("Restore nahi hua — ye code kisi dukaan se match nahi karta");
         return;
       }
       if (typeof window !== "undefined") {
@@ -132,11 +136,12 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
       window.location.reload();
     } catch (err) {
       setConfirmOpen(false);
-      setRestoreError(
+      const restoreMsg =
         err instanceof Error
           ? `Dukaan check nahi ho saki: ${err.message}`
-          : "Network masla — aapki mojooda dukaan mehfooz hai."
-      );
+          : "Network masla — aapki mojooda dukaan mehfooz hai.";
+      setRestoreError(restoreMsg);
+      toast.error(`Restore nahi hua — ${restoreMsg}`);
     } finally {
       setRestoring(false);
     }
@@ -174,7 +179,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
           {shopId ? maskShopCode(shopId) : "••••-••••"}
         </code>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-[#A8A29E] transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-[#57534E] transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -208,6 +213,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
             type="button"
             onClick={() => setRevealCode((v) => !v)}
             data-testid="toggle-reveal-code"
+            aria-label={revealCode ? "Dukaan code chhupayein" : "Poora dukaan code dekhein"}
             className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E6E3DC] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#44403C] transition hover:bg-[#F1EFE9]"
           >
             {revealCode ? (
@@ -238,7 +244,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
           <button
             type="button"
             data-testid="backup-csv-btn"
-            onClick={() => exportRoznamchaCsv(transactions)}
+            onClick={() => { exportRoznamchaCsv(transactions); toast.success("Backup CSV download ho gaya"); }}
             disabled={transactions.length === 0}
             className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#D8D4CB] bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1C1917] shadow-sm hover:bg-[#F7F7F5] active:scale-95 transition disabled:opacity-50"
           >
@@ -281,7 +287,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
               if (restoreError) setRestoreError(null);
             }}
             placeholder="e.g. 8f3a1c2d-..."
-            className="min-h-[48px] flex-1 rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 font-mono text-xs text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#0F6B4E] focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
+            className="min-h-[48px] flex-1 rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 font-mono text-xs text-[#1C1917] placeholder:text-[#78716C] focus:border-[#0F6B4E] focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
           />
           <button
             type="button"

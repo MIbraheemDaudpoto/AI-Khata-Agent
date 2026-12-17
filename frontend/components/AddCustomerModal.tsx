@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Loader2, UserPlus, X } from "lucide-react";
 import { createCustomer } from "@/lib/api";
+import { useToast } from "@/components/Toasts";
 
 interface AddCustomerModalProps {
   open: boolean;
@@ -21,6 +22,7 @@ export default function AddCustomerModal({
   const [creditLimit, setCreditLimit] = useState("5000");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   if (!open) return null;
 
@@ -53,9 +55,12 @@ export default function AddCustomerModal({
       setPhone("");
       setCreditLimit("5000");
       await onCreated();
+      toast.success(`Naya customer ban gaya ✓ ${trimmedName} (${trimmedArea}) ka khata khul gaya`);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Customer add nahi ho saka.");
+      const msg = err instanceof Error ? err.message : "Customer add nahi ho saka.";
+      setError(msg);
+      toast.error(`Customer add nahi ho saka — ${msg}`);
     } finally {
       setSubmitting(false);
     }
@@ -92,10 +97,11 @@ export default function AddCustomerModal({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="add-customer-name" className="block text-xs font-semibold text-slate-700 mb-1">
               Customer Name *
             </label>
             <input
+              id="add-customer-name"
               type="text"
               required
               value={name}
@@ -106,10 +112,11 @@ export default function AddCustomerModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="add-customer-area" className="block text-xs font-semibold text-slate-700 mb-1">
               Area / Mohalla *
             </label>
             <input
+              id="add-customer-area"
               type="text"
               required
               value={area}
@@ -121,10 +128,11 @@ export default function AddCustomerModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="add-customer-phone" className="block text-xs font-semibold text-slate-700 mb-1">
                 Phone (Optional)
               </label>
               <input
+                id="add-customer-phone"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -134,10 +142,11 @@ export default function AddCustomerModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="add-customer-limit" className="block text-xs font-semibold text-slate-700 mb-1">
                 Credit Limit (Rs.)
               </label>
               <input
+                id="add-customer-limit"
                 type="number"
                 min={100}
                 step={100}

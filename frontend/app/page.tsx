@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle,
   BookOpen,
+  CircleHelp,
   Clock,
   ListOrdered,
   Mic,
@@ -28,6 +29,8 @@ import DukaanBackupCard from "@/components/DukaanBackupCard";
 import OverdueAgingTab from "@/components/OverdueAgingTab";
 import RoznamchaTransactionsTab from "@/components/RoznamchaTransactionsTab";
 import VoiceAssistantPanel, { type AgentTurnInput } from "@/components/VoiceAssistantPanel";
+import HelpModal from "@/components/HelpModal";
+import { ToastProvider, useToast } from "@/components/Toasts";
 import {
   ApiError,
   confirmProposal,
@@ -58,6 +61,17 @@ import type {
 } from "@/lib/types";
 
 export default function KhataHomePage() {
+  return (
+    <ToastProvider>
+      <KhataHomeInner />
+    </ToastProvider>
+  );
+}
+
+function KhataHomeInner() {
+  const toast = useToast();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [prefillCommand, setPrefillCommand] = useState<{ text: string; nonce: number } | null>(null);
   const [mobilePane, setMobilePane] = useState<"munshi" | "ledger">("munshi");
   const [activeTab, setActiveTab] = useState<"customers" | "transactions" | "overdue">("customers");
   const [search, setSearch] = useState("");
@@ -120,16 +134,12 @@ export default function KhataHomePage() {
   const [addCustomerModalOpen, setAddCustomerModalOpen] = useState(false);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [highlightedIds, setHighlightedIds] = useState<string[]>([]);
-  const [deleteToast, setDeleteToast] = useState<string | null>(null);
-  const deleteToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const showDeleteToast = useCallback((msg: string) => {
-    if (deleteToastTimerRef.current) clearTimeout(deleteToastTimerRef.current);
-    setDeleteToast(msg);
-    deleteToastTimerRef.current = setTimeout(() => {
-      setDeleteToast(null);
-    }, 5500);
-  }, []);
+  const showDeleteToast = useCallback(
+    (msg: string) => {
+      toast.success(msg, { durationMs: 5500, testId: "delete-toast" });
+    },
+    [toast]
+  );
 
   const [lastUserPrompt, setLastUserPrompt] = useState<string | null>(null);
   const [agentReply, setAgentReply] = useState<string | null>(null);
@@ -317,6 +327,7 @@ export default function KhataHomePage() {
     setIsLoading(false);
     setTransactionState(null);
     setAgentReply("Request cancel kar di gayi. Dobara bolein ya likhein.");
+    toast.info("Request cancel kar di gayi — dobara bolein ya likhein");
     setSpokenReply(null);
     setTtsAudioBase64(null);
   };
@@ -483,7 +494,14 @@ export default function KhataHomePage() {
         return;
       }
       setConsecutiveFailures((n) => n + 1);
-      setError(err instanceof Error ? err.message : "Agent request failed.");
+      const rawMsg = err instanceof Error ? err.message : "Agent request failed.";
+      const friendly = /fetch|network|timeout|timed out|abort/i.test(rawMsg)
+        ? "Server se rabta nahi ho saka — internet check karein ya thodi dair baad dobara bhejein. Aapki entry save nahi hui."
+        : rawMsg;
+      setError(friendly);
+      toast.error(friendly, {
+        action: { label: "Dobara Bhejein", onClick: () => void handleSendTurn(input) },
+      });
     } finally {
       if (agentAbortRef.current === controller) {
         agentAbortRef.current = null;
@@ -548,6 +566,13 @@ export default function KhataHomePage() {
       };
 
       setConfirmedReceipt(receiptSnapshot);
+      toast.success(
+        activeProposal.kind === "expense"
+          ? `Kharch save ho gaya ✓ Rs. ${Number(activeProposal.total).toLocaleString("en-PK")} roznamcha mein likh diya`
+          : activeProposal.kind === "payment"
+          ? `Wasooli save ho gayi ✓ ${activeProposal.customer_name || "Customer"} ke khate mein Rs. ${Number(activeProposal.total).toLocaleString("en-PK")} jama likh diya`
+          : `Entry save ho gayi ✓ ${activeProposal.customer_name || "Customer"} ke khate mein Rs. ${Number(activeProposal.total).toLocaleString("en-PK")} udhaar likh diya`
+      );
       setActiveProposal(null);
       setTransactionState("saved");
       setConsecutiveFailures(0);
@@ -566,11 +591,12 @@ export default function KhataHomePage() {
       } else {
         setConsecutiveFailures((n) => n + 1);
         setTransactionState("failed");
-        setConfirmError(
+        const confirmMsg =
           err instanceof Error
             ? err.message
-            : "Entry mehfooz karne mein masla aaya. Dobara koshish karein."
-        );
+            : "Entry mehfooz karne mein masla aaya. Dobara koshish karein.";
+        setConfirmError(confirmMsg);
+        toast.error(`Entry save nahi hui — ${confirmMsg}`);
       }
     }
   };
@@ -582,6 +608,7 @@ export default function KhataHomePage() {
     setTransactionState(null);
     setConsecutiveFailures(0);
     setAgentReply("Theek hai, entry radd kar di gayi. Sahi tafseel bolein ya likhein.");
+    toast.info("Entry radd kar di gayi — kuch save nahi hua");
     setSpokenReply(null);
     setTtsAudioBase64(null);
     if (proposalToDiscard) {
@@ -606,9 +633,23 @@ export default function KhataHomePage() {
       const data = await fetchClosingSummary();
       setClosingSummary(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load Aaj ka Hisaab.");
+      const summaryMsg =
+        err instanceof Error ? err.message : "Aaj ka Hisaab load nahi ho saka.";
+      setError(summaryMsg);
+      toast.error(`Aaj ka Hisaab load nahi ho saka — ${summaryMsg}`);
     }
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (summaryModalOpen) setSummaryModalOpen(false);
+      else if (selectedCustomerId) setSelectedCustomerId(null);
+      else if (addCustomerModalOpen) setAddCustomerModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [summaryModalOpen, selectedCustomerId, addCustomerModalOpen]);
 
   const filteredCustomers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -719,8 +760,19 @@ export default function KhataHomePage() {
             </span>
             <button
               type="button"
+              onClick={() => setHelpOpen(true)}
+              data-testid="help-open-btn"
+              aria-label="Madad — misali commands dekhein"
+              title="Madad — misali commands"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 text-xs font-bold text-[#0A513B] shadow-sm transition hover:bg-emerald-50 active:scale-95"
+            >
+              <CircleHelp className="h-4 w-4" aria-hidden />
+              Madad
+            </button>
+            <button
+              type="button"
               onClick={handleOpenClosingSummary}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F6B4E] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0A513B] active:scale-95"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#0F6B4E] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0A513B] active:scale-95"
             >
               <Receipt className="h-3.5 w-3.5 text-amber-300" />
               Aaj ka Hisaab
@@ -1010,6 +1062,7 @@ export default function KhataHomePage() {
               }}
               onOpenAddCustomer={() => setAddCustomerModalOpen(true)}
               onRefreshLedger={refreshData}
+              prefillCommand={prefillCommand}
             />
 
             {/* Collapsible Agent & A2A Trace Drawer */}
@@ -1121,7 +1174,8 @@ export default function KhataHomePage() {
               type="button"
               onClick={refreshData}
               disabled={refreshing}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 py-2 text-xs font-semibold text-[#44403C] shadow-sm hover:bg-[#F7F7F5] transition"
+              aria-label="Khata data refresh karein"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 py-2 text-xs font-semibold text-[#44403C] shadow-sm hover:bg-[#F7F7F5] transition"
               title="Refresh khata data"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
@@ -1143,13 +1197,14 @@ export default function KhataHomePage() {
               )}
             </div>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Customer dhoondein (Bilal, Latifabad, Haji Akram)..."
-                className="w-full rounded-xl border border-[#E6E3DC] bg-white pl-10 pr-4 py-2.5 text-sm text-[#1C1917] shadow-sm placeholder:text-[#A8A29E] focus:border-[#0F6B4E] focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
+                aria-label="Customer dhoondein"
+                className="w-full rounded-xl border border-[#E6E3DC] bg-white pl-10 pr-4 py-2.5 text-sm text-[#1C1917] shadow-sm placeholder:text-[#78716C] focus:border-[#0F6B4E] focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
               />
             </div>
 
@@ -1305,11 +1360,22 @@ export default function KhataHomePage() {
         </div>
 
         {/* Footer Architecture Badge */}
-        <footer className="pt-4 pb-2 text-center text-[11px] font-medium text-[#A8A29E] flex items-center justify-center gap-1.5">
+        <footer className="pt-4 pb-2 text-center text-[11px] font-medium text-[#57534E] flex items-center justify-center gap-1.5">
           <Waypoints className="h-3.5 w-3.5" />
           Google ADK · Google Gemini · A2A Protocol · Cloud Firestore
         </footer>
       </main>
+
+      <HelpModal
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        onPickExample={(command) => {
+          setPrefillCommand({ text: command, nonce: Date.now() });
+          setHelpOpen(false);
+          setMobilePane("munshi");
+          toast.info("Misal likhne wali jagah mein aa gayi — check karke bhejein");
+        }}
+      />
 
       <ClosingSummaryModal
         open={summaryModalOpen}
@@ -1331,23 +1397,6 @@ export default function KhataHomePage() {
         onCreated={refreshData}
       />
 
-      {deleteToast && (
-        <div
-          data-testid="delete-toast"
-          role="status"
-          aria-live="polite"
-          className="khata-fade-up fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 z-40 mx-auto max-w-md flex items-center justify-between gap-3 rounded-2xl border border-emerald-800/40 bg-[#0A513B] px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-2xl"
-        >
-          <span className="truncate">{deleteToast}</span>
-          <button
-            type="button"
-            onClick={() => setDeleteToast(null)}
-            className="shrink-0 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/25"
-          >
-            Band karein
-          </button>
-        </div>
-      )}
     </div>
   );
 }

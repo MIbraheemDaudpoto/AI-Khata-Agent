@@ -13,6 +13,7 @@ import {
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import { deleteExpense, deleteTransaction, updateTransaction } from "@/lib/api";
 import { exportRoznamchaCsv, formatPktDateTime } from "@/lib/format";
+import { useToast } from "@/components/Toasts";
 import type { LedgerFeedTransaction } from "@/lib/types";
 
 interface RoznamchaTransactionsTabProps {
@@ -52,6 +53,7 @@ export default function RoznamchaTransactionsTab({
   const [editItems, setEditItems] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   const filtered = useMemo(() => {
     if (filter === "all") return transactions;
@@ -72,6 +74,7 @@ export default function RoznamchaTransactionsTab({
 
   const handleExportCsv = () => {
     exportRoznamchaCsv(filtered);
+    toast.success("Roznamcha CSV download ho gaya");
   };
 
   const handleDelete = async (tx: LedgerFeedTransaction) => {
@@ -113,8 +116,11 @@ export default function RoznamchaTransactionsTab({
       });
       setEditingId(null);
       await onMutated(tx.txId);
+      toast.success(`Entry update ho gayi ✓ Nayi raqam Rs. ${parsedAmt.toLocaleString("en-PK")}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Update failed.");
+      const msg = err instanceof Error ? err.message : "Entry update nahi ho saki.";
+      setError(msg);
+      toast.error(`Entry update nahi ho saki — ${msg}`);
     } finally {
       setBusyId(null);
     }
@@ -334,6 +340,7 @@ export default function RoznamchaTransactionsTab({
                         <button
                           type="button"
                           title="Edit entry"
+                          aria-label="Entry edit karein"
                           disabled={isBusy}
                           onClick={() => {
                             setEditAmount(String(tx.amount));
@@ -342,7 +349,7 @@ export default function RoznamchaTransactionsTab({
                             setEditingId(isEditing ? null : tx.txId);
                             setError(null);
                           }}
-                          className="rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] p-1 text-slate-600 hover:bg-[#F1EFE9]"
+                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] p-1 text-slate-600 hover:bg-[#F1EFE9]"
                         >
                           <Pencil className="h-3 w-3" />
                         </button>
@@ -350,6 +357,7 @@ export default function RoznamchaTransactionsTab({
                       <button
                         type="button"
                         title="Delete entry"
+                        aria-label="Entry delete karein"
                         disabled={isBusy}
                         onClick={() => {
                           setEditingId(null);
@@ -357,7 +365,7 @@ export default function RoznamchaTransactionsTab({
                           setDeleteTarget(tx);
                           setError(null);
                         }}
-                        className="rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] p-1 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] p-1 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
                       >
                         {isBusy ? (
                           <Loader2 className="h-3 w-3 animate-spin" />
@@ -373,10 +381,11 @@ export default function RoznamchaTransactionsTab({
                   <div className="mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50/40 p-2.5 space-y-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
+                        <label htmlFor={`items-${tx.txId}`} className="block text-[10px] font-semibold text-slate-600 mb-0.5">
                           Items / Tafseel
                         </label>
                         <input
+                          id={`items-${tx.txId}`}
                           type="text"
                           value={editItems}
                           onChange={(e) => setEditItems(e.target.value)}
@@ -384,10 +393,11 @@ export default function RoznamchaTransactionsTab({
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
+                        <label htmlFor={`amount-${tx.txId}`} className="block text-[10px] font-semibold text-slate-600 mb-0.5">
                           Amount (Rs.)
                         </label>
                         <input
+                          id={`amount-${tx.txId}`}
                           type="number"
                           min={1}
                           step="any"

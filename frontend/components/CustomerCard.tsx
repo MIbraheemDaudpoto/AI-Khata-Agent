@@ -15,6 +15,7 @@ import {
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import { deleteCustomer, updateCustomer } from "@/lib/api";
 import { maskPhone } from "@/lib/format";
+import { useToast } from "@/components/Toasts";
 import type { Customer } from "@/lib/types";
 
 interface CustomerCardProps {
@@ -34,6 +35,7 @@ export default function CustomerCard({
   onMutated,
   onDeletedToast,
 }: CustomerCardProps) {
+  const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteErr, setDeleteErr] = useState<string | null>(null);
@@ -120,12 +122,12 @@ export default function CustomerCard({
 
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#78716C]">
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3 w-3 text-[#A8A29E]" />
+              <MapPin className="h-3 w-3 text-[#57534E]" />
               {customer.area}
             </span>
             {customer.phone && (
               <span className="inline-flex items-center gap-1 font-mono ltr-isolate">
-                <Phone className="h-3 w-3 text-[#A8A29E]" />
+                <Phone className="h-3 w-3 text-[#57534E]" />
                 {maskPhone(customer.phone)}
               </span>
             )}
@@ -145,7 +147,7 @@ export default function CustomerCard({
           >
             Rs. {customer.currentBalance.toLocaleString("en-PK")}
           </div>
-          <div className="mt-0.5 text-[11px] font-medium text-[#A8A29E] tabular-nums">
+          <div className="mt-0.5 text-[11px] font-medium text-[#57534E] tabular-nums">
             Limit Rs. {customer.creditLimit.toLocaleString("en-PK")}
           </div>
         </div>
@@ -175,13 +177,14 @@ export default function CustomerCard({
 
       <div className="mt-3.5 flex items-center justify-between gap-2 pt-3 border-t border-[#F1EFE9]">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#78716C] truncate">
-          <ShoppingBag className="h-3.5 w-3.5 text-[#A8A29E] shrink-0" />
+          <ShoppingBag className="h-3.5 w-3.5 text-[#57534E] shrink-0" />
           <span className="truncate">{customer.lastItems || "No recent items"}</span>
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             title="Edit Limit / Phone"
+            aria-label={`${customer.name} ki limit aur phone edit karein`}
             onClick={(e) => {
               e.stopPropagation();
               setPhoneInput(customer.phone || "");
@@ -190,20 +193,21 @@ export default function CustomerCard({
               setConfirmingDelete(false);
               setEditing((v) => !v);
             }}
-            className="rounded-lg border border-[#E6E3DC] bg-white p-1.5 text-[#78716C] transition hover:bg-[#F7F7F5] hover:text-[#1C1917]"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E6E3DC] bg-white p-1.5 text-[#57534E] transition hover:bg-[#F7F7F5] hover:text-[#1C1917]"
           >
             <Pencil className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             title="Delete Customer"
+            aria-label={`${customer.name} ka khata delete karein`}
             onClick={(e) => {
               e.stopPropagation();
               setErrMsg(null);
               setEditing(false);
               setConfirmingDelete((v) => !v);
             }}
-            className="rounded-lg border border-[#E6E3DC] bg-white p-1.5 text-[#78716C] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E6E3DC] bg-white p-1.5 text-[#57534E] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -248,8 +252,11 @@ export default function CustomerCard({
               });
               setEditing(false);
               await onMutated?.(customer.id);
+              toast.success(`${customer.name} ki maloomat update ho gayi ✓ Limit Rs. ${parsedLimit.toLocaleString("en-PK")}`);
             } catch (err) {
-              setErrMsg(err instanceof Error ? err.message : "Update failed");
+              const msg = err instanceof Error ? err.message : "Update nahi ho saka";
+              setErrMsg(msg);
+              toast.error(`${customer.name} update nahi ho saka — ${msg}`);
             } finally {
               setSaving(false);
             }
@@ -258,10 +265,11 @@ export default function CustomerCard({
         >
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
+              <label htmlFor={`limit-${customer.id}`} className="block text-[10px] font-semibold text-slate-600 mb-0.5">
                 Credit Limit (Rs.)
               </label>
               <input
+                id={`limit-${customer.id}`}
                 type="number"
                 min={1}
                 step="any"
@@ -271,10 +279,11 @@ export default function CustomerCard({
               />
             </div>
             <div>
-              <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
+              <label htmlFor={`phone-${customer.id}`} className="block text-[10px] font-semibold text-slate-600 mb-0.5">
                 Phone
               </label>
               <input
+                id={`phone-${customer.id}`}
                 type="tel"
                 value={phoneInput}
                 onChange={(e) => setPhoneInput(e.target.value)}

@@ -26,6 +26,7 @@ import {
   type HistoryTransactionRow,
 } from "@/lib/format";
 import type { Customer } from "@/lib/types";
+import { useToast } from "@/components/Toasts";
 
 interface CustomerHistoryModalProps {
   customer: Customer | null;
@@ -110,6 +111,7 @@ function CustomerHistoryModalContent({
   const [activeTab, setActiveTab] = useState<"history" | "statement">("history");
   const [selectedMonth, setSelectedMonth] = useState<string>(() => getCurrentPktMonthKey());
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+  const toast = useToast();
 
   const rows = useMemo(
     () => computeRunningHistoryRows(customer.transactions || [], customer.currentBalance),
@@ -137,9 +139,11 @@ function CustomerHistoryModalContent({
     try {
       await navigator.clipboard.writeText(shareText);
       setCopiedNotice(fallbackNotice || "Copy ho gaya!");
+      toast.success("Statement copy ho gaya — WhatsApp par paste kar sakte hain");
       window.setTimeout(() => setCopiedNotice(null), 2500);
     } catch {
       setCopiedNotice("Clipboard access nahi mila — text neeche se copy karein.");
+      toast.error("Copy nahi ho saka — neeche wala text khud select karke copy karein");
       window.setTimeout(() => setCopiedNotice(null), 3000);
     }
   };
@@ -281,6 +285,7 @@ function CustomerHistoryModalContent({
                       <input
                         type="month"
                         data-testid="stmt-month-input"
+                        aria-label="Statement ka mahina chunein"
                         value={statement.monthKey}
                         onChange={(e) => {
                           if (e.target.value) setSelectedMonth(e.target.value);

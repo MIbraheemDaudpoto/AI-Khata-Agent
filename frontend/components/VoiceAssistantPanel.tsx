@@ -32,6 +32,7 @@ import {
   toWhatsAppDigits,
 } from "@/lib/format";
 import { downloadReceiptPng } from "@/lib/receiptPng";
+import { useToast } from "@/components/Toasts";
 import type {
   ActionCard,
   ChatTurn,
@@ -88,6 +89,8 @@ interface VoiceAssistantPanelProps {
   onSelectTurnTrace?: (turn: ChatTurn) => void;
   onOpenAddCustomer?: () => void;
   onRefreshLedger?: () => void;
+  /** Example command picked in the Madad modal — fills input, never auto-sends. */
+  prefillCommand?: { text: string; nonce: number } | null;
 }
 
 const MAX_RECORD_SECONDS = 60;
@@ -258,7 +261,9 @@ export default function VoiceAssistantPanel({
   onSelectTurnTrace,
   onOpenAddCustomer,
   onRefreshLedger,
+  prefillCommand,
 }: VoiceAssistantPanelProps) {
+  const toast = useToast();
   const [inputText, setInputText] = useState("");
   const [receiptCopyMsg, setReceiptCopyMsg] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(true);
@@ -275,6 +280,24 @@ export default function VoiceAssistantPanel({
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [armedProposalId, setArmedProposalId] = useState<string | null>(null);
+  // First-visit hint (learnability): shown once until dismissed or first command sent
+  const [showFirstHint, setShowFirstHint] = useState(false);
+  useEffect(() => {
+    try {
+      if (!window.localStorage.getItem("khata_hint_seen")) setShowFirstHint(true);
+    } catch { /* private mode — hint simply stays hidden */ }
+  }, []);
+  const dismissFirstHint = useCallback(() => {
+    setShowFirstHint(false);
+    try { window.localStorage.setItem("khata_hint_seen", "1"); } catch { /* ignore */ }
+  }, []);
+
+  // Madad modal example -> fill input + focus (recognition over recall, no auto-send)
+  useEffect(() => {
+    if (!prefillCommand) return;
+    setInputText(prefillCommand.text);
+    textInputRef.current?.focus();
+  }, [prefillCommand]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const textInputRef = useRef<HTMLInputElement | null>(null);
@@ -421,9 +444,10 @@ export default function VoiceAssistantPanel({
 
   const startRecording = async () => {
     if (isLoading || isRecording) return;
-    holdingRef.current = true;
-    tapLockedRef.current = false;
-    setTapLockedRecording(false);
+    if (!tapLockedRef.current) {
+      holdingRef.current = true;
+      setTapLockedRecording(false);
+    }
     pointerDownTimeRef.current = Date.now();
     setMicError(null);
     setMicBlocked(false);
@@ -480,6 +504,7 @@ export default function VoiceAssistantPanel({
           const dataUrl = typeof reader.result === "string" ? reader.result : "";
           const base64 = dataUrl.includes(",") ? dataUrl.split(",", 2)[1] : dataUrl;
           if (base64) {
+            dismissFirstHint();
             const imgPayload = attachedImage;
             setAttachedImage(null);
             await onSendTurn({
@@ -507,13 +532,21 @@ export default function VoiceAssistantPanel({
           setRecordSeconds(elapsedSec);
         }
       }, 250);
-    } catch {
+    } catch (err) {
       cleanupStream();
       setIsRecording(false);
       holdingRef.current = false;
       tapLockedRef.current = false;
       setMicBlocked(true);
-      setMicError("Mic permission nahi mili ya blocked hai. Browser permission allow karke Retry dabayein.");
+      const name = err instanceof DOMException ? err.name : "";
+      const msg =
+        name === "NotAllowedError" || name === "SecurityError"
+          ? "Mic ki ijazat nahi mili. Browser ke address bar mein mic/lock icon par click karke Microphone ko Allow karein, phir Mic Retry dabayein. Tab tak neeche likh kar bhi bhej sakte hain."
+          : name === "NotFoundError" || name === "OverconstrainedError"
+          ? "Is device par mic nahi mila. Mic laga kar dobara koshish karein, ya neeche likh kar command bhejein."
+          : "Mic shuru nahi ho saka. Dobara koshish karein, ya neeche likh kar command bhejein.";
+      setMicError(msg);
+      toast.error("Mic ki ijazat nahi mili — address bar se Microphone Allow karein, ya likh kar bhejein.");
     }
   };
 
@@ -559,9 +592,43 @@ export default function VoiceAssistantPanel({
       s.getTracks().forEach((t) => t.stop());
     } catch {
       setMicBlocked(true);
-      setMicError("Abhi bhi mic permission blocked hai. Browser address bar mein mic allow karein.");
+      setMicError("Abhi bhi mic blocked hai. Address bar mein lock/mic icon → Microphone → Allow karein, phir dobara Mic Retry dabayein.");
     }
   };
+
+  // Keyboard shortcuts (flexibility & efficiency): "/" focus input, "M" toggle mic.
+  // Ignored while typing in any input/textarea/select or with modifier keys.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const typing =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (typing) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        textInputRef.current?.focus();
+      } else if (e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        if (isRecording) {
+          stopRecording();
+        } else if (!isLoading) {
+          holdingRef.current = false;
+          tapLockedRef.current = true;
+          setTapLockedRecording(true);
+          void startRecording();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // startRecording/stopRecording are stable enough via refs + state guards
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRecording, isLoading]);
 
   const handleImagePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -591,7 +658,13 @@ export default function VoiceAssistantPanel({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = inputText.trim();
-    if ((!trimmed && !attachedImage) || isLoading) return;
+    if (isLoading) return;
+    if (!trimmed && !attachedImage) {
+      toast.info("Pehle kuch likhein ya mic dabaa kar bolein — maslan: \u201CBilal ka balance batao\u201D");
+      textInputRef.current?.focus();
+      return;
+    }
+    dismissFirstHint();
     if (trimmed && isTtsInterruptCommand(trimmed) && isSpeaking) {
       stopSpeech();
     }
@@ -627,7 +700,7 @@ export default function VoiceAssistantPanel({
           <h2 className="text-sm font-extrabold tracking-tight text-[#1C1917]">
             AI Munshi
           </h2>
-          <span className="hidden sm:inline text-xs font-medium text-[#A8A29E] truncate">
+          <span className="hidden sm:inline text-xs font-medium text-[#57534E] truncate">
             Bol do, likh diya — bas confirm kar lo
           </span>
         </div>
@@ -644,6 +717,29 @@ export default function VoiceAssistantPanel({
         className="hidden"
       />
 
+      {/* First-visit hint (learnability) — once only, dismissible */}
+      {showFirstHint && (
+        <div
+          data-testid="first-visit-hint"
+          className="khata-fade-up flex items-start gap-2.5 rounded-2xl border border-amber-300/80 bg-amber-50 px-3.5 py-3 text-[13px] font-semibold text-amber-950"
+        >
+          <Mic className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" aria-hidden />
+          <span className="min-w-0 flex-1 leading-snug">
+            Pehli dafa? Mic dabaa kar bolein, maslan: “Bilal ka balance batao”
+            — ya neeche likh kar bhejein. Upar “Madad” mein aur misalein hain.
+          </span>
+          <button
+            type="button"
+            onClick={dismissFirstHint}
+            aria-label="Hint band karein"
+            data-testid="first-hint-dismiss"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-amber-900 transition hover:bg-amber-100"
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+      )}
+
       {/* Hold-to-Talk / Tap-to-Talk Mic + Scan Parcha Area */}
       <div className="flex flex-col items-center text-center pt-1 pb-2">
         <div className="flex items-center justify-center gap-4">
@@ -659,6 +755,7 @@ export default function VoiceAssistantPanel({
               onPointerCancel={handlePointerCancelOrLeave}
               disabled={isLoading}
               aria-label="Hold or tap to talk to Khata Agent"
+              title="Mic — dabaa kar bolein (keyboard: M)"
               className={`relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full ring-8 ring-emerald-50 shadow-lg transition-all select-none touch-none ${
                 isRecording
                   ? "scale-95 bg-rose-600 text-white shadow-rose-500/30"
@@ -708,7 +805,7 @@ export default function VoiceAssistantPanel({
               : `Sun raha hoon (${remainingMicSec}s baqi) — chhor dein jab baat poori ho`
             : "Bolein ya parcha / bill ki photo scan karein"}
         </p>
-        <p className="mt-0.5 text-xs font-medium text-[#A8A29E]">
+        <p className="mt-0.5 text-xs font-medium text-[#57534E]">
           Maslan: &ldquo;Bilal ko 1000 ka atta likh do&rdquo; ya &ldquo;Aaj 500 petrol kharch likh do&rdquo;
         </p>
       </div>
@@ -783,14 +880,17 @@ export default function VoiceAssistantPanel({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Ya yahan likhein (e.g. Aaj 500 petrol kharch likh do)..."
-          className="min-w-0 flex-1 rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3.5 py-2.5 text-sm text-[#1C1917] shadow-inner placeholder:text-[#A8A29E] focus:border-[#0F6B4E] focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
+          aria-label="Command likhein"
+          title="Command likhein — keyboard par / dabane se yahan aa jayenge, Enter se bhejein"
+          className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3.5 py-2.5 text-sm text-[#1C1917] shadow-inner placeholder:text-[#78716C] focus:border-[#0F6B4E] focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
           disabled={isLoading || transactionState === "saving"}
         />
         <button
           type="submit"
-          disabled={isLoading || (!inputText.trim() && !attachedImage)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F6B4E] text-white shadow-sm transition hover:bg-[#0A513B] active:scale-95 disabled:opacity-40"
-          aria-label="Send message"
+          disabled={isLoading}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F6B4E] text-white shadow-sm transition hover:bg-[#0A513B] active:scale-95 disabled:opacity-40"
+          aria-label="Command bhejein"
+          title="Command bhejein (Enter)"
         >
           <Send className="h-4 w-4" />
         </button>
@@ -803,7 +903,7 @@ export default function VoiceAssistantPanel({
             key={chip}
             type="button"
             disabled={isLoading}
-            onClick={() => onSendTurn({ text: chip })}
+            onClick={() => { dismissFirstHint(); onSendTurn({ text: chip }); }}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E3DC] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#44403C] shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 active:scale-95 disabled:opacity-50"
           >
             <Sparkles className="h-3 w-3 text-emerald-700" />
@@ -891,6 +991,8 @@ export default function VoiceAssistantPanel({
           <button
             type="button"
             onClick={() => setHistoryOpen((v) => !v)}
+            aria-expanded={historyOpen}
+            aria-label="Guzishta baatein dikhayein ya chhupayein"
             className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-[#F1EFE9]/70 transition"
           >
             <div className="flex items-center gap-2">
@@ -1172,6 +1274,8 @@ export default function VoiceAssistantPanel({
                     type="button"
                     onClick={() => setAutoSpeak((v) => !v)}
                     title={autoSpeak ? "Auto-speak ON" : "Auto-speak OFF"}
+                    aria-pressed={autoSpeak}
+                    aria-label={autoSpeak ? "Auto awaaz band karein" : "Auto awaaz chalu karein"}
                     className={`rounded-full px-2 py-1 text-[10px] font-medium border transition ${
                       autoSpeak
                         ? "border-emerald-300 bg-emerald-50 text-emerald-800"
@@ -1658,9 +1762,11 @@ export default function VoiceAssistantPanel({
               document.body.removeChild(ta);
             }
             setReceiptCopyMsg("Copy ho gaya");
+            toast.success("Raseed copy ho gayi — WhatsApp par paste kar sakte hain");
             setTimeout(() => setReceiptCopyMsg(null), 2500);
           } catch {
-            setReceiptCopyMsg("Copy ho gaya");
+            setReceiptCopyMsg("Copy nahi ho saka");
+            toast.error("Raseed copy nahi ho saki — dobara koshish karein");
             setTimeout(() => setReceiptCopyMsg(null), 2500);
           }
         };

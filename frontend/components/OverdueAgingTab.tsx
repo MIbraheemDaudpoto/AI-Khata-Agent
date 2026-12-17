@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Check, Clock, Copy, Loader2, MessageCircle } from "lucide-react";
 import { draftReminder } from "@/lib/api";
 import { maskPhone } from "@/lib/format";
+import { useToast } from "@/components/Toasts";
 import type { OverdueResponse } from "@/lib/types";
 
 interface OverdueAgingTabProps {
@@ -28,6 +29,7 @@ export default function OverdueAgingTab({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [previewMap, setPreviewMap] = useState<Record<string, string>>({});
   const [errMsg, setErrMsg] = useState<string | null>(null);
+  const toast = useToast();
 
   if (loadError && !overdueData) {
     return (
@@ -100,11 +102,14 @@ export default function OverdueAgingTab({
         await navigator.clipboard.writeText(text);
       }
       setCopiedId(customerId);
+      toast.success("WhatsApp reminder copy ho gaya — chat mein paste kar dein");
       setTimeout(() => {
         setCopiedId((cur) => (cur === customerId ? null : cur));
       }, 2500);
     } catch (err) {
-      setErrMsg(err instanceof Error ? err.message : "Could not generate reminder.");
+      const msg = err instanceof Error ? err.message : "Reminder nahi ban saka.";
+      setErrMsg(msg);
+      toast.error(`Reminder nahi ban saka — ${msg}`);
     } finally {
       setLoadingId(null);
     }
