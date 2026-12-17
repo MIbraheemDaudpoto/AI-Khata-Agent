@@ -55,7 +55,7 @@ export default function OverdueAgingTab({
       <div data-testid="overdue-skeletons" className="space-y-3.5" aria-label="Loading overdue accounts">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[0, 1, 2, 3].map((idx) => (
-            <div key={idx} className="rounded-2xl border border-[#E8DCC3] bg-[#FFFEF8] p-2.5 space-y-2">
+            <div key={idx} className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="h-3.5 w-16 rounded khata-skeleton" />
                 <div className="h-4 w-6 rounded-full khata-skeleton" />
@@ -64,12 +64,12 @@ export default function OverdueAgingTab({
             </div>
           ))}
         </div>
-        <div className="h-9 w-full rounded-xl border border-[#E8DCC3] bg-[#FFFEF8] p-2.5 flex items-center justify-between">
+        <div className="h-9 w-full rounded-xl border border-[#E6E3DC] bg-white p-2.5 flex items-center justify-between">
           <div className="h-3.5 w-52 rounded khata-skeleton" />
           <div className="h-3.5 w-24 rounded khata-skeleton" />
         </div>
         {[0, 1, 2].map((idx) => (
-          <div key={idx} className="rounded-2xl border border-[#E8DCC3] bg-[#FFFEF8] p-3.5 space-y-2.5">
+          <div key={idx} className="rounded-2xl border border-[#E6E3DC] bg-white p-3.5 space-y-2.5">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-2">
                 <div className="h-4 w-32 rounded khata-skeleton" />
@@ -171,14 +171,14 @@ export default function OverdueAgingTab({
               className={`rounded-2xl border p-2.5 text-left transition ${
                 active
                   ? "border-[#0F6B4E] bg-[#0F6B4E] text-white shadow-xs"
-                  : "border-[#E8DCC3] bg-[#FFFEF8] text-[#2D1F0E] hover:border-[#0F6B4E]/40"
+                  : "border-[#E6E3DC] bg-white text-[#1C1917] hover:border-[#0F6B4E]/40"
               }`}
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">{b.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                    active ? "bg-white/20 text-white" : "bg-[#FDF6E9] text-[#44403C]"
+                    active ? "bg-white/20 text-white" : "bg-[#F7F7F5] text-[#44403C]"
                   }`}
                 >
                   {b.count}
@@ -186,7 +186,7 @@ export default function OverdueAgingTab({
               </div>
               <div
                 className={`mt-1 text-sm font-extrabold tabular-nums ${
-                  active ? "text-white" : "text-[#2D1F0E]"
+                  active ? "text-white" : "text-[#1C1917]"
                 }`}
               >
                 Rs. {b.total.toLocaleString("en-PK")}
@@ -199,7 +199,7 @@ export default function OverdueAgingTab({
       {/* Bucket Reconciliation Summary */}
       <div
         data-testid="aging-reconciliation"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E8DCC3] bg-[#FFFEF8] px-3.5 py-2 text-[11px] text-[#44403C]"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E3DC] bg-white px-3.5 py-2 text-[11px] text-[#44403C]"
       >
         <span className="tabular-nums">
           {isOver30Only ? (
@@ -231,7 +231,7 @@ export default function OverdueAgingTab({
       </div>
 
       {/* Tone selector */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6E3DC] bg-white px-3.5 py-2.5">
         <span className="text-xs font-semibold text-slate-700">
           WhatsApp Reminder Tone:
         </span>
@@ -268,7 +268,7 @@ export default function OverdueAgingTab({
       {/* Overdue customer list */}
       <div className="space-y-3">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-[#E6E3DC] bg-white p-6 text-center text-sm text-slate-500">
             Is aging bucket mein koi overdue khata nahi hai.
           </div>
         ) : (
@@ -282,7 +282,7 @@ export default function OverdueAgingTab({
             return (
               <div
                 key={cust.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3"
+                className="rounded-2xl border border-[#E6E3DC] bg-white p-4 shadow-sm space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -349,7 +349,7 @@ export default function OverdueAgingTab({
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#F1EFE9]"
                     >
                       <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
                       Open WA

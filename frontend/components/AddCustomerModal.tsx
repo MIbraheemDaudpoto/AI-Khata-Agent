@@ -63,7 +63,7 @@ export default function AddCustomerModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <div className="w-full max-w-md khata-fade-up rounded-t-3xl sm:rounded-2xl bg-white shadow-2xl border border-[#E6E3DC] overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
@@ -77,7 +77,7 @@ export default function AddCustomerModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-full p-1.5 text-slate-400 hover:bg-[#F1EFE9] hover:text-slate-700"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -101,7 +101,7 @@ export default function AddCustomerModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Abid Hussain"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3 py-2 text-sm text-slate-900 focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -115,7 +115,7 @@ export default function AddCustomerModal({
               value={area}
               onChange={(e) => setArea(e.target.value)}
               placeholder="e.g. Latifabad Unit 8"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3 py-2 text-sm text-slate-900 focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -129,7 +129,7 @@ export default function AddCustomerModal({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+923001234567"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 font-mono focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3 py-2 text-sm text-slate-900 font-mono focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -144,7 +144,7 @@ export default function AddCustomerModal({
                 required
                 value={creditLimit}
                 onChange={(e) => setCreditLimit(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 font-semibold focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3 py-2 text-sm text-slate-900 font-semibold focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function AddCustomerModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex-1 rounded-2xl border border-[#E6E3DC] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-[#F7F7F5]"
             >
               Cancel
             </button>

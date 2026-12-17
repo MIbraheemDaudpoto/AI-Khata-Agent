@@ -9,10 +9,14 @@ import {
   Mic,
   Receipt,
   RefreshCw,
+  Scale,
   Search,
   Store,
+  TrendingDown,
+  TrendingUp,
   UserPlus,
   Users,
+  Wallet,
   Waypoints,
 } from "lucide-react";
 import AddCustomerModal from "@/components/AddCustomerModal";
@@ -69,7 +73,6 @@ export default function KhataHomePage() {
   // honestly that the server is waking and how long it has taken so far.
   const [wakeElapsedSec, setWakeElapsedSec] = useState(0);
   const [wokeInSec, setWokeInSec] = useState<number | null>(null);
-  const [showLiveBanner, setShowLiveBanner] = useState(false);
   const wakeStartRef = useRef<number>(0);
   const [todayPktDate, setTodayPktDate] = useState<string>("");
   const lastA2ASuccessRef = useRef<number | null>(null);
@@ -175,11 +178,6 @@ export default function KhataHomePage() {
       if (wokeInSec === null) {
         const secs = Math.round((Date.now() - wakeStartRef.current) / 1000);
         setWokeInSec(secs);
-        if (secs >= 4) {
-          setShowLiveBanner(true);
-          const hide = setTimeout(() => setShowLiveBanner(false), 8000);
-          return () => clearTimeout(hide);
-        }
       }
       return;
     }
@@ -662,48 +660,164 @@ export default function KhataHomePage() {
   return (
     <div className="min-h-screen pb-10">
       {/* Sticky Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-emerald-950/10 bg-[#0A513B] text-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 border border-white/15">
-              <Store className="h-5 w-5 text-emerald-100" />
+      <header className="sticky top-0 z-30 border-b border-[#E6E3DC] bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-5 py-2.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F6B4E] to-[#0A513B] shadow-sm">
+              <Store className="h-[18px] w-[18px] text-white" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 leading-tight">
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold tracking-tight truncate">
+                <h1 className="text-[15px] font-extrabold tracking-tight text-[#1C1917] truncate">
                   Khata Agent
                 </h1>
-                <span className="hidden sm:inline-flex items-center rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">
+                <span className="hidden sm:inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                   SPM Course Project
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-emerald-100/90">
-                <span className="truncate">Bismillah Kiryana Store</span>
+              <div className="text-[11px] font-medium text-[#78716C] truncate">
+                Bismillah Kiryana Store
               </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleOpenClosingSummary}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-slate-950 shadow-xs transition hover:bg-amber-300 active:scale-95"
-          >
-            <Receipt className="h-3.5 w-3.5" />
-            Aaj ka Hisaab
-          </button>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <span
+              data-testid="header-status-pill"
+              title={lastCheckedAt ? `Last checked ${lastCheckedAt} PKT` : "Checking connection…"}
+              className={`hidden min-[420px]:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+                connectionStatus === "checking"
+                  ? "border-amber-300 bg-amber-50 text-amber-900"
+                  : connectionStatus === "offline"
+                  ? "border-rose-300 bg-rose-50 text-rose-800"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-900"
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  connectionStatus === "a2a_ready" || connectionStatus === "connected"
+                    ? "bg-emerald-500"
+                    : connectionStatus === "checking"
+                    ? "bg-amber-500 animate-pulse"
+                    : "bg-rose-500"
+                }`}
+              />
+              <span className="tabular-nums">
+                {connectionStatus === "a2a_ready"
+                  ? "Server Live · A2A Ready"
+                  : connectionStatus === "connected"
+                  ? "Server Live"
+                  : connectionStatus === "checking"
+                  ? `Server jaag raha hai… ${wakeElapsedSec}s`
+                  : "Offline — dobara connect ho raha hai…"}
+              </span>
+              {lastCheckedAt && connectionStatus !== "checking" && (
+                <span className="font-semibold text-emerald-700/70 tabular-nums">
+                  · {lastCheckedAt}
+                </span>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={handleOpenClosingSummary}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0F6B4E] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0A513B] active:scale-95"
+            >
+              <Receipt className="h-3.5 w-3.5 text-amber-300" />
+              Aaj ka Hisaab
+            </button>
+          </div>
         </div>
       </header>
 
+
+      {/* Permanent server status bar — always visible under the header */}
+      <div className="mx-auto max-w-7xl px-3.5 sm:px-5 pt-3">
+        {connectionStatus === "checking" ? (
+          <div
+            data-testid="server-waking-banner"
+            role="status"
+            className="khata-fade-up rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 shadow-sm"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <p className="inline-flex items-center gap-2.5 text-sm sm:text-[15px] font-bold">
+                <span className="relative flex h-3 w-3 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-60" />
+                  <span className="relative inline-flex h-3 w-3 rounded-full bg-amber-500" />
+                </span>
+                Server jaag raha hai… ({wakeElapsedSec}s)
+              </p>
+              <p className="text-sm font-semibold text-amber-800">
+                ~1 minute lag sakta hai, page band na karein
+              </p>
+            </div>
+            <p className="mt-1 text-sm font-medium text-amber-900">
+              Ye prototype free hosting par hai, is liye server so jata hai jab
+              istemal na ho. Server live hote hi data khud aa jayega aur yahan
+              “Server Live hai” likha aa jayega.
+            </p>
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-amber-200/80">
+              <div
+                className="h-full rounded-full bg-amber-500 transition-all duration-1000"
+                style={{ width: `${Math.min(95, (wakeElapsedSec / 75) * 100)}%` }}
+              />
+            </div>
+          </div>
+        ) : connectionStatus === "offline" ? (
+          <div
+            data-testid="server-offline-banner"
+            role="alert"
+            className="khata-fade-up flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-rose-950 shadow-sm"
+          >
+            <p className="inline-flex items-center gap-2.5 text-sm sm:text-[15px] font-bold">
+              <span className="relative flex h-3 w-3 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-500 opacity-60" />
+                <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500" />
+              </span>
+              Server se rabta nahi ho raha — dobara connect ho raha hai, thoda
+              intezaar karein
+            </p>
+            <button
+              type="button"
+              onClick={refreshData}
+              disabled={refreshing}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-rose-700 px-3 py-1.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-800 active:scale-95 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+              Retry
+            </button>
+          </div>
+        ) : (
+          <div
+            data-testid="server-live-banner"
+            role="status"
+            className="khata-fade-up flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl border border-emerald-300/80 bg-emerald-50 px-4 py-2.5 text-emerald-950 shadow-sm"
+          >
+            <p className="inline-flex items-center gap-2.5 text-sm sm:text-[15px] font-bold">
+              <span className="h-3 w-3 shrink-0 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15" />
+              Server Live hai
+              {wokeInSec !== null && wokeInSec >= 4
+                ? ` (${wokeInSec}s mein jaaga)`
+                : ""}{" "}
+              — ab command bol ya likh sakte hain
+            </p>
+            <p className="text-sm font-semibold text-emerald-800 tabular-nums">
+              {connectionStatus === "a2a_ready" ? "A2A Ready" : "Connected"}
+              {lastCheckedAt ? ` · ${lastCheckedAt} PKT` : ""}
+            </p>
+          </div>
+        )}
+      </div>
+
       {/* Mobile Pane Switcher (< lg) */}
-      <div className="lg:hidden sticky top-[61px] z-20 border-b border-[#E8DCC3] bg-[#FFFEF8]/95 backdrop-blur-xs px-3.5 py-2">
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#FDF6E9] border border-[#E8DCC3] p-1">
+      <div className="lg:hidden sticky top-[57px] z-20 border-b border-[#E6E3DC] bg-white/90 backdrop-blur-md px-3.5 py-2">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F1EFE9] p-1">
           <button
             type="button"
             onClick={() => setMobilePane("munshi")}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
               mobilePane === "munshi"
-                ? "bg-[#0F6B4E] text-white shadow-2xs"
-                : "text-[#44403C] hover:text-[#2D1F0E]"
+                ? "bg-[#0F6B4E] text-white shadow-sm"
+                : "text-[#78716C] hover:bg-[#F7F7F5] hover:text-[#1C1917]"
             }`}
           >
             <Mic className="h-3.5 w-3.5" />
@@ -714,8 +828,8 @@ export default function KhataHomePage() {
             onClick={() => setMobilePane("ledger")}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
               mobilePane === "ledger"
-                ? "bg-[#0F6B4E] text-white shadow-2xs"
-                : "text-[#44403C] hover:text-[#2D1F0E]"
+                ? "bg-[#0F6B4E] text-white shadow-sm"
+                : "text-[#78716C] hover:bg-[#F7F7F5] hover:text-[#1C1917]"
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
@@ -725,170 +839,117 @@ export default function KhataHomePage() {
       </div>
 
       {/* Main Split-Screen Workspace Container */}
-      <main className="mx-auto max-w-7xl px-3.5 sm:px-5 pt-4 space-y-5">
-        {/* Server wake-up / live status banner */}
-        {connectionStatus === "checking" && (
-          <div
-            data-testid="server-waking-banner"
-            className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950"
-            role="status"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-bold">
-                ⏳ Server jaag raha hai… ({wakeElapsedSec}s)
-              </p>
-              <p className="text-xs font-semibold text-amber-800">
-                Aam tor par ~1 minute lagta hai
-              </p>
-            </div>
-            <p className="mt-1 text-xs text-amber-900">
-              Ye prototype free hosting par hai, is liye server so jata hai jab
-              istemal na ho. Page band na karein — server live hote hi data khud
-              aa jayega aur yahan “Server Live hai” likha aa jayega.
-            </p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-amber-200">
-              <div
-                className="h-full rounded-full bg-amber-500 transition-all duration-1000"
-                style={{ width: `${Math.min(95, (wakeElapsedSec / 75) * 100)}%` }}
-              />
-            </div>
-          </div>
-        )}
-        {showLiveBanner && connectionStatus !== "checking" && (
-          <div
-            data-testid="server-live-banner"
-            className="rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-950"
-            role="status"
-          >
-            <p className="text-sm font-bold">
-              ✅ Server Live hai{wokeInSec !== null ? ` (${wokeInSec}s mein jaaga)` : ""} — ab
-              command bol ya likh sakte hain.
-            </p>
-          </div>
-        )}
-        {/* HERO CARD — "Aaj ka Hisaab" (full-width, above everything else) */}
+      <main className="mx-auto max-w-7xl px-3.5 sm:px-5 pt-5 space-y-5">
+        {/* KPI STAT CARDS — Aaj ka Hisaab at a glance */}
         {initialLoading || (!hasLoadedLedger && !ledgerLoadError) ? (
           <section
             data-testid="kpi-skeletons"
             aria-label="Loading Aaj ka Hisaab"
-            className="rounded-2xl border-[2.5px] border-[#2D1F0E] bg-[#0A513B] p-4 sm:p-5 text-white shadow-[4px_4px_0px_#2D1F0E] space-y-4"
+            className="space-y-3"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C9A227]/45 pb-3">
-              <div className="h-4 w-44 rounded bg-white/15 animate-pulse" />
-              <div className="h-5 w-28 rounded-full bg-white/15 animate-pulse" />
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <div className="h-4 w-44 rounded khata-skeleton" />
+              <div className="h-4 w-24 rounded khata-skeleton" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-              {[0, 1, 2].map((idx) => (
-                <div key={idx} className="rounded-xl bg-white/10 p-3 space-y-2">
-                  <div className="h-3 w-20 rounded bg-white/20 animate-pulse" />
-                  <div className="h-7 w-28 rounded bg-white/25 animate-pulse" />
-                  <div className="h-3 w-32 rounded bg-white/15 animate-pulse" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-[#E6E3DC] bg-white p-4 khata-card-shadow space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="h-3 w-20 rounded khata-skeleton" />
+                    <div className="h-8 w-8 rounded-lg khata-skeleton" />
+                  </div>
+                  <div className="h-8 w-28 rounded khata-skeleton" />
+                  <div className="h-3 w-32 max-w-full rounded khata-skeleton" />
                 </div>
               ))}
             </div>
-            <div className="h-4 w-72 max-w-full rounded bg-white/15 animate-pulse" />
           </section>
         ) : ledgerLoadError && !hasLoadedLedger ? null : (() => {
           const recoveredToday = closingSummary?.paymentsRecoveredToday ?? 0;
           const expensesToday = closingSummary?.expensesToday ?? 0;
           const netCashFlow = recoveredToday - expensesToday;
 
+          const kpis = [
+            {
+              label: "Aaj Wasooli",
+              value: `Rs. ${recoveredToday.toLocaleString("en-PK")}`,
+              sub: latestPaymentSub,
+              icon: TrendingUp,
+              chip: "bg-emerald-50 text-emerald-700",
+              valueClass: "text-[#1C1917]",
+            },
+            {
+              label: "Aaj Kharch",
+              value: `Rs. ${expensesToday.toLocaleString("en-PK")}`,
+              sub: latestExpenseSub,
+              icon: TrendingDown,
+              chip: "bg-amber-50 text-amber-700",
+              valueClass: "text-[#1C1917]",
+            },
+            {
+              label: "Net (Aaj)",
+              value: `${netCashFlow >= 0 ? "+" : "-"}Rs. ${Math.abs(netCashFlow).toLocaleString("en-PK")}`,
+              sub: "Wasooli − Kharch (aaj)",
+              icon: Scale,
+              chip: netCashFlow >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700",
+              valueClass: netCashFlow >= 0 ? "text-emerald-700" : "text-rose-700",
+            },
+            {
+              label: "Kul Baqaya",
+              value: `Rs. ${totalReceivable.toLocaleString("en-PK")}`,
+              sub: `${customers.length} customers · Overdue Rs. ${(overdueData?.totalOverdueAmount ?? 0).toLocaleString("en-PK")} (${overdueData?.count ?? 0} khate, ${over30Count} urgent >30d)`,
+              icon: Wallet,
+              chip: "bg-[#F1EFE9] text-[#0A513B]",
+              valueClass: "text-[#1C1917]",
+            },
+          ];
+
           return (
-            <section
-              data-testid="dukaan-counter-hero"
-              className="rounded-2xl border-[2.5px] border-[#2D1F0E] bg-[#0A513B] p-4 sm:p-5 text-white shadow-[4px_4px_0px_#2D1F0E] space-y-3.5"
-            >
-              {/* Hero Header Row */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C9A227]/45 pb-2.5">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-                  <span className="text-xs sm:text-sm font-extrabold tracking-tight text-white">
-                    Bismillah Kiryana Store
+            <section data-testid="dukaan-counter-hero" className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-0.5">
+                <h2 className="text-sm font-extrabold tracking-tight text-[#1C1917]">
+                  Bismillah Kiryana Store
+                  <span className="ml-2 text-xs font-semibold text-[#78716C]">
+                    Aaj ka khulasa
                   </span>
-                  <span className="text-[11px] font-semibold text-emerald-100/80 tabular-nums">
-                    · {todayPktDate} (PKT)
-                  </span>
-                </div>
-                <span
-                  data-testid="header-status-pill"
-                  title={lastCheckedAt ? `Last checked ${lastCheckedAt} PKT` : "Checking connection…"}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-white shrink-0"
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      connectionStatus === "a2a_ready"
-                        ? "bg-emerald-300"
-                        : connectionStatus === "connected"
-                        ? "bg-emerald-200"
-                        : connectionStatus === "checking"
-                        ? "bg-amber-300 animate-pulse"
-                        : "bg-rose-400"
-                    }`}
-                  />
-                  <span>
-                    {connectionStatus === "a2a_ready"
-                      ? "Server Live · A2A Ready"
-                      : connectionStatus === "connected"
-                      ? "Server Live"
-                      : connectionStatus === "checking"
-                      ? `Server jaag raha hai… ${wakeElapsedSec}s`
-                      : "Offline — dobara connect ho raha hai…"}
-                  </span>
-                  {lastCheckedAt && (
-                    <span className="text-emerald-100/80 tabular-nums">
-                      · {lastCheckedAt}
-                    </span>
-                  )}
+                </h2>
+                <span className="text-xs font-semibold text-[#78716C] tabular-nums">
+                  {todayPktDate} (PKT)
                 </span>
               </div>
 
-              {/* Hero Primary Story: Aaj Wasooli (biggest) -> Aaj Kharch -> Net */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-100">
-                    Aaj Wasooli
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                {kpis.map((kpi) => (
+                  <div
+                    key={kpi.label}
+                    className="khata-card-shadow khata-card-shadow-hover rounded-2xl border border-[#E6E3DC] bg-white p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#78716C]">
+                        {kpi.label}
+                      </div>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${kpi.chip}`}>
+                        <kpi.icon className="h-4 w-4" />
+                      </span>
+                    </div>
+                    <div
+                      className={`mt-2 text-[22px] min-[420px]:text-[26px] sm:text-[28px] font-extrabold tracking-tight tabular-nums leading-none ${kpi.valueClass}`}
+                    >
+                      {kpi.value}
+                    </div>
+                    <div
+                      {...(kpi.label === "Kul Baqaya"
+                        ? { "data-testid": "hero-ledger-summary" }
+                        : {})}
+                      className="mt-2 text-xs font-medium text-[#78716C] leading-snug tabular-nums"
+                    >
+                      {kpi.sub}
+                    </div>
                   </div>
-                  <div className="mt-1 text-2xl sm:text-3xl font-black text-white tabular-nums leading-tight">
-                    Rs. {recoveredToday.toLocaleString("en-PK")}
-                  </div>
-                  <div className="mt-1 text-xs font-medium text-emerald-100/90 truncate">
-                    {latestPaymentSub}
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-amber-300/30 bg-white/8 px-3.5 py-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wide text-amber-200">
-                    Aaj Kharch
-                  </div>
-                  <div className="mt-1 text-xl sm:text-2xl font-extrabold text-amber-300 tabular-nums leading-tight">
-                    Rs. {expensesToday.toLocaleString("en-PK")}
-                  </div>
-                  <div className="mt-1 text-xs font-medium text-amber-100/90 truncate">
-                    {latestExpenseSub}
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-emerald-300/30 bg-white/8 px-3.5 py-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-100">
-                    Net
-                  </div>
-                  <div className="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-200 tabular-nums leading-tight">
-                    {netCashFlow >= 0 ? "+" : "-"}Rs.{" "}
-                    {Math.abs(netCashFlow).toLocaleString("en-PK")}
-                  </div>
-                  <div className="mt-1 text-xs font-medium text-emerald-100/85 truncate">
-                    Wasooli − Kharch (aaj)
-                  </div>
-                </div>
-              </div>
-
-              {/* Hero Secondary Summary Line (exact ledger totals) */}
-              <div
-                data-testid="hero-ledger-summary"
-                className="border-t border-[#C9A227]/35 pt-2.5 text-xs sm:text-sm font-semibold text-[#FEF3C7] tabular-nums leading-relaxed"
-              >
-                Kul Baqaya Rs. {totalReceivable.toLocaleString("en-PK")} · {customers.length} customers · Overdue Rs.{" "}
-                {(overdueData?.totalOverdueAmount ?? 0).toLocaleString("en-PK")} ({overdueData?.count ?? 0} khate,{" "}
-                {over30Count} urgent &gt;30d)
+                ))}
               </div>
             </section>
           );
@@ -910,7 +971,7 @@ export default function KhataHomePage() {
         <div className="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
           {/* LEFT PANE: AI Munshi Command Center */}
           <div
-            className={`lg:col-span-5 lg:sticky lg:top-20 space-y-4 ${
+            className={`lg:col-span-5 lg:sticky lg:top-[76px] space-y-4 ${
               mobilePane === "munshi" ? "block" : "hidden lg:block"
             }`}
           >
@@ -965,11 +1026,13 @@ export default function KhataHomePage() {
             {hasLoadedLedger && urgentCustomers.length > 0 && (
               <section
                 data-testid="urgent-customers-section"
-                className="rounded-2xl border border-[#E8DCC3] bg-[#FEF3C7]/65 p-3.5 space-y-3"
+                className="rounded-2xl border border-rose-200/80 bg-rose-50/50 p-4 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm sm:text-base font-extrabold text-[#2D1F0E] flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-[#DC2626] shrink-0" />
+                  <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[#1C1917] flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100">
+                      <AlertTriangle className="h-4 w-4 text-rose-700 shrink-0" />
+                    </span>
                     Aaj Dhyaan Dene Wale
                   </h2>
                   <span className="rounded-full bg-[#FEE2E2] border border-[#DC2626]/30 px-2.5 py-0.5 text-[11px] font-bold text-[#991B1B] tabular-nums">
@@ -1000,14 +1063,14 @@ export default function KhataHomePage() {
 
         {/* Tab Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex rounded-2xl border border-[#E8DCC3] bg-[#FFFEF8] p-1 shadow-2xs">
+          <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex rounded-xl border border-[#E6E3DC] bg-white p-1 shadow-sm">
             <button
               type="button"
               onClick={() => setActiveTab("customers")}
-              className={`inline-flex items-center justify-center gap-1 rounded-xl px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-bold transition ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3.5 py-2 text-[11px] sm:text-xs font-bold transition ${
                 activeTab === "customers"
                   ? "bg-[#0F6B4E] text-white"
-                  : "text-[#44403C] hover:text-[#2D1F0E]"
+                  : "text-[#78716C] hover:bg-[#F7F7F5] hover:text-[#1C1917]"
               }`}
             >
               <Users className="h-3.5 w-3.5 shrink-0" />
@@ -1016,10 +1079,10 @@ export default function KhataHomePage() {
             <button
               type="button"
               onClick={() => setActiveTab("transactions")}
-              className={`inline-flex items-center justify-center gap-1 rounded-xl px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-bold transition ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3.5 py-2 text-[11px] sm:text-xs font-bold transition ${
                 activeTab === "transactions"
                   ? "bg-[#0F6B4E] text-white"
-                  : "text-[#44403C] hover:text-[#2D1F0E]"
+                  : "text-[#78716C] hover:bg-[#F7F7F5] hover:text-[#1C1917]"
               }`}
             >
               <ListOrdered className="h-3.5 w-3.5 shrink-0" />
@@ -1028,10 +1091,10 @@ export default function KhataHomePage() {
             <button
               type="button"
               onClick={() => setActiveTab("overdue")}
-              className={`inline-flex items-center justify-center gap-1 rounded-xl px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-bold transition ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3.5 py-2 text-[11px] sm:text-xs font-bold transition ${
                 activeTab === "overdue"
                   ? "bg-[#0F6B4E] text-white"
-                  : "text-[#44403C] hover:text-[#2D1F0E]"
+                  : "text-[#78716C] hover:bg-[#F7F7F5] hover:text-[#1C1917]"
               }`}
             >
               <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -1043,7 +1106,7 @@ export default function KhataHomePage() {
             <button
               type="button"
               onClick={() => setAddCustomerModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#0F6B4E] px-3 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#0A513B] active:scale-95 transition"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#0F6B4E] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0A513B] active:scale-95 transition"
             >
               <UserPlus className="h-3.5 w-3.5" />
               + Naya Customer
@@ -1052,7 +1115,7 @@ export default function KhataHomePage() {
               type="button"
               onClick={refreshData}
               disabled={refreshing}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E8DCC3] bg-[#FFFEF8] px-2.5 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#FDF6E9]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 py-2 text-xs font-semibold text-[#44403C] shadow-sm hover:bg-[#F7F7F5] transition"
               title="Refresh khata data"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
@@ -1064,7 +1127,7 @@ export default function KhataHomePage() {
         {activeTab === "customers" ? (
           <section className="space-y-3 pt-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm sm:text-base font-extrabold text-[#2D1F0E]">
+              <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[#1C1917]">
                 Sab Customers
               </h2>
               {hasLoadedLedger && (
@@ -1074,13 +1137,13 @@ export default function KhataHomePage() {
               )}
             </div>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#44403C]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Customer dhoondein (Bilal, Latifabad, Haji Akram)..."
-                className="w-full rounded-2xl border border-[#E8DCC3] bg-[#FFFEF8] pl-10 pr-4 py-2.5 text-sm text-[#2D1F0E] placeholder:text-[#78716C] focus:border-[#0F6B4E] focus:outline-none"
+                className="w-full rounded-xl border border-[#E6E3DC] bg-white pl-10 pr-4 py-2.5 text-sm text-[#1C1917] shadow-sm placeholder:text-[#A8A29E] focus:border-[#0F6B4E] focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
               />
             </div>
 
@@ -1091,7 +1154,7 @@ export default function KhataHomePage() {
                   {[0, 1, 2].map((idx) => (
                     <div
                       key={idx}
-                      className="rounded-2xl border border-[#E8DCC3] bg-[#FFFEF8] p-4 space-y-3"
+                      className="rounded-2xl border border-[#E6E3DC] bg-white p-4 khata-card-shadow space-y-3"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-2 flex-1">
@@ -1107,7 +1170,7 @@ export default function KhataHomePage() {
                         </div>
                       </div>
                       <div className="h-1.5 w-full rounded-full khata-skeleton" />
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E8DCC3]">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6E3DC]">
                         <div className="h-3.5 w-40 rounded khata-skeleton" />
                         <div className="h-7 w-16 rounded-lg khata-skeleton" />
                       </div>
@@ -1159,7 +1222,7 @@ export default function KhataHomePage() {
                 /* 4. Search No-Results State */
                 <div
                   data-testid="search-empty"
-                  className="rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-3"
+                  className="rounded-2xl border border-[#E6E3DC] bg-white p-6 text-center space-y-3"
                 >
                   <div className="text-sm font-bold text-slate-800">
                     &ldquo;{search}&rdquo; se koi customer nahi mila
@@ -1170,7 +1233,7 @@ export default function KhataHomePage() {
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D4CB] bg-[#F7F7F5] px-4 py-2 text-xs font-bold text-slate-800 hover:bg-[#F1EFE9]"
                   >
                     Search Clear Karein
                   </button>
@@ -1236,7 +1299,7 @@ export default function KhataHomePage() {
         </div>
 
         {/* Footer Architecture Badge */}
-        <footer className="pt-2 text-center text-[11px] font-medium text-[#44403C] flex items-center justify-center gap-1.5">
+        <footer className="pt-4 pb-2 text-center text-[11px] font-medium text-[#A8A29E] flex items-center justify-center gap-1.5">
           <Waypoints className="h-3.5 w-3.5" />
           Google ADK · Google Gemini · A2A Protocol · Cloud Firestore
         </footer>
@@ -1267,7 +1330,7 @@ export default function KhataHomePage() {
           data-testid="delete-toast"
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 z-40 mx-auto max-w-md flex items-center justify-between gap-3 rounded-2xl border-2 border-emerald-700 bg-[#0A513B] px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-xl"
+          className="khata-fade-up fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 z-40 mx-auto max-w-md flex items-center justify-between gap-3 rounded-2xl border border-emerald-800/40 bg-[#0A513B] px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-2xl"
         >
           <span className="truncate">{deleteToast}</span>
           <button

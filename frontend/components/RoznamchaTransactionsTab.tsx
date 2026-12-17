@@ -131,7 +131,7 @@ export default function RoznamchaTransactionsTab({
     return (
       <div data-testid="roznamcha-skeletons" className="space-y-3" aria-label="Loading roznamcha">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-1.5 rounded-xl border border-[#E8DCC3] bg-[#FFFEF8] p-1.5">
+          <div className="flex gap-1.5 rounded-xl border border-[#E6E3DC] bg-white p-1.5">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="h-6 w-16 rounded-lg khata-skeleton" />
             ))}
@@ -141,7 +141,7 @@ export default function RoznamchaTransactionsTab({
         {[0, 1, 2].map((idx) => (
           <div
             key={idx}
-            className="rounded-2xl border border-[#E8DCC3] bg-[#FFFEF8] p-3.5 space-y-2.5"
+            className="rounded-2xl border border-[#E6E3DC] bg-white p-3.5 space-y-2.5"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-2 flex-1">
@@ -202,7 +202,7 @@ export default function RoznamchaTransactionsTab({
       )}
       {/* Filter + CSV Export Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E8DCC3] bg-[#FFFEF8] p-1">
+        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E6E3DC] bg-white p-1">
           {filterPills.map((p) => (
             <button
               key={p.key}
@@ -211,7 +211,7 @@ export default function RoznamchaTransactionsTab({
               className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                 filter === p.key
                   ? "bg-[#0F6B4E] text-white"
-                  : "text-[#44403C] hover:bg-[#FDF6E9] hover:text-[#2D1F0E]"
+                  : "text-[#44403C] hover:bg-[#F7F7F5] hover:text-[#1C1917]"
               }`}
             >
               {p.label} ({p.count})
@@ -223,7 +223,7 @@ export default function RoznamchaTransactionsTab({
           type="button"
           onClick={handleExportCsv}
           disabled={filtered.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8DCC3] bg-[#FFFEF8] px-3 py-1.5 text-xs font-bold text-[#2D1F0E] hover:bg-[#FDF6E9] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 py-1.5 text-xs font-bold text-[#1C1917] hover:bg-[#F7F7F5] disabled:opacity-50"
         >
           <Download className="h-3.5 w-3.5 text-emerald-700" />
           CSV Export
@@ -250,7 +250,7 @@ export default function RoznamchaTransactionsTab({
       ) : filtered.length === 0 ? (
         <div
           data-testid="roznamcha-filter-empty"
-          className="rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-2.5"
+          className="rounded-2xl border border-[#E6E3DC] bg-white p-6 text-center space-y-2.5"
         >
           <Receipt className="h-6 w-6 text-slate-400 mx-auto" />
           <div className="text-sm font-bold text-slate-800">Is filter mein koi entry nahi mili</div>
@@ -260,7 +260,7 @@ export default function RoznamchaTransactionsTab({
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 active:scale-95 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D4CB] bg-[#F7F7F5] px-4 py-2 text-xs font-bold text-slate-800 hover:bg-[#F1EFE9] active:scale-95 transition"
           >
             Sab Entries Dikhaein
           </button>
@@ -280,10 +280,10 @@ export default function RoznamchaTransactionsTab({
                 key={`${tx.txId}-${tx.customer_id || "shop"}`}
                 ref={isHighlighted ? highlightedRowRef : undefined}
                 data-highlighted={isHighlighted ? "true" : undefined}
-                className={`rounded-2xl border p-3.5 shadow-2xs transition-all duration-500 ${
+                className={`rounded-2xl border p-3.5 shadow-sm transition-all duration-500 ${
                   isHighlighted
                     ? "border-emerald-500 bg-emerald-50/90 ring-2 ring-emerald-400/70"
-                    : "border-[#E8DCC3] bg-[#FFFEF8]"
+                    : "border-[#E6E3DC] bg-white"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -300,14 +300,14 @@ export default function RoznamchaTransactionsTab({
                       >
                         {tx.type}
                       </span>
-                      <span className="text-xs font-bold text-[#2D1F0E] truncate">
+                      <span className="text-xs font-bold text-[#1C1917] truncate">
                         {tx.customer_name || "Shop"}
                       </span>
                       {tx.area && (
                         <span className="text-[11px] text-[#44403C]">({tx.area})</span>
                       )}
                     </div>
-                    <div className="text-sm font-medium text-[#2D1F0E] break-words">
+                    <div className="text-sm font-medium text-[#1C1917] break-words">
                       {tx.items}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#44403C] tabular-nums">
@@ -342,7 +342,7 @@ export default function RoznamchaTransactionsTab({
                             setEditingId(isEditing ? null : tx.txId);
                             setError(null);
                           }}
-                          className="rounded-lg border border-slate-200 bg-slate-50 p-1 text-slate-600 hover:bg-slate-100"
+                          className="rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] p-1 text-slate-600 hover:bg-[#F1EFE9]"
                         >
                           <Pencil className="h-3 w-3" />
                         </button>
@@ -357,7 +357,7 @@ export default function RoznamchaTransactionsTab({
                           setDeleteTarget(tx);
                           setError(null);
                         }}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-1 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                        className="rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] p-1 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
                       >
                         {isBusy ? (
                           <Loader2 className="h-3 w-3 animate-spin" />
@@ -380,7 +380,7 @@ export default function RoznamchaTransactionsTab({
                           type="text"
                           value={editItems}
                           onChange={(e) => setEditItems(e.target.value)}
-                          className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 focus:border-[#0F6B4E] focus:outline-none"
+                          className="w-full rounded-lg border border-[#E6E3DC] bg-white px-2 py-1 text-xs text-slate-900 focus:border-[#0F6B4E] focus:outline-none"
                         />
                       </div>
                       <div>
@@ -393,7 +393,7 @@ export default function RoznamchaTransactionsTab({
                           step="any"
                           value={editAmount}
                           onChange={(e) => setEditAmount(e.target.value)}
-                          className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 focus:border-[#0F6B4E] focus:outline-none"
+                          className="w-full rounded-lg border border-[#E6E3DC] bg-white px-2 py-1 text-xs text-slate-900 focus:border-[#0F6B4E] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -401,7 +401,7 @@ export default function RoznamchaTransactionsTab({
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E6E3DC] bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-[#F7F7F5]"
                       >
                         <X className="h-3 w-3" /> Cancel
                       </button>

@@ -69,7 +69,7 @@ export default function AgentTraceDrawer({
     <section
       data-testid="agent-trace-drawer"
       data-open={open ? "true" : "false"}
-      className="rounded-2xl border border-slate-200 bg-slate-900 text-slate-100 shadow-sm overflow-hidden"
+      className="khata-card-shadow rounded-2xl border border-neutral-800 bg-[#171717] text-neutral-100 overflow-hidden"
     >
       <div className="flex w-full items-center justify-between gap-2 px-4 py-3">
         <div className="min-w-0 flex-1 space-y-1">
@@ -81,12 +81,12 @@ export default function AgentTraceDrawer({
             {trace.length > 0 ? (
               <span
                 data-testid="trace-step-count"
-                className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-mono tabular-nums text-slate-300"
+                className="rounded-full bg-neutral-800 px-2 py-0.5 text-[11px] font-mono tabular-nums text-neutral-300"
               >
                 {trace.length} {trace.length === 1 ? "step" : "steps"}
               </span>
             ) : (
-              <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-mono text-slate-400">
+              <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-[11px] font-mono text-neutral-400">
                 No steps yet
               </span>
             )}
@@ -103,7 +103,7 @@ export default function AgentTraceDrawer({
           {!open && oneLineTrail && (
             <div
               data-testid="trace-one-line-trail"
-              className="truncate text-[11px] font-mono text-slate-400"
+              className="truncate text-[11px] font-mono text-neutral-400"
             >
               {oneLineTrail}
             </div>
@@ -114,21 +114,21 @@ export default function AgentTraceDrawer({
           onClick={() => setUserOpenState({ turnKey: currentTurnKey, open: !open })}
           aria-expanded={open}
           data-testid="trace-toggle-btn"
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700 active:scale-95 transition"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800 px-2.5 py-1.5 text-[11px] font-semibold text-neutral-200 hover:bg-neutral-700 active:scale-95 transition"
         >
           <span>{open ? "Hide Trace" : "Show Trace"}</span>
           {open ? (
-            <ChevronUp className="h-3.5 w-3.5 text-slate-300" />
+            <ChevronUp className="h-3.5 w-3.5 text-neutral-300" />
           ) : (
-            <ChevronDown className="h-3.5 w-3.5 text-slate-300" />
+            <ChevronDown className="h-3.5 w-3.5 text-neutral-300" />
           )}
         </button>
       </div>
 
       {open && (
-        <div className="border-t border-slate-800 px-4 py-3 space-y-2.5 max-h-80 overflow-y-auto">
+        <div className="khata-scroll border-t border-neutral-800 px-4 py-3 space-y-2.5 max-h-80 overflow-y-auto">
           {trace.length === 0 ? (
-            <p className="text-xs text-slate-400 font-mono">
+            <p className="text-xs text-neutral-400 font-mono">
               No ADK tool calls yet. Speak or send a command above to inspect live ADK tool calls and A2A handoffs.
             </p>
           ) : (
@@ -156,12 +156,12 @@ export default function AgentTraceDrawer({
                   className={`rounded-xl border p-2.5 text-xs font-mono ${
                     isA2A
                       ? "border-indigo-500/40 bg-indigo-950/40"
-                      : "border-slate-700/80 bg-slate-950/70"
+                      : "border-neutral-700/80 bg-black/40"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-slate-400 tabular-nums">#{item.step}</span>
+                      <span className="text-neutral-400 tabular-nums">#{item.step}</span>
                       {isA2A ? (
                         <Waypoints className="h-3.5 w-3.5 text-indigo-400" />
                       ) : (
@@ -171,17 +171,17 @@ export default function AgentTraceDrawer({
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {timeLabel && (
-                        <span className="inline-flex items-center gap-1 text-[10px] tabular-nums text-slate-400">
+                        <span className="inline-flex items-center gap-1 text-[10px] tabular-nums text-neutral-400">
                           <Clock className="h-2.5 w-2.5" />
                           {timeLabel} PKT
                         </span>
                       )}
                       {typeof item.durationMs === "number" && (
-                        <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] tabular-nums text-sky-300">
+                        <span className="rounded bg-neutral-800/90 px-1.5 py-0.5 text-[10px] tabular-nums text-sky-300">
                           +{item.durationMs}ms
                         </span>
                       )}
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                      <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[10px] text-neutral-300">
                         {item.agent}
                       </span>
                       <span
@@ -209,7 +209,7 @@ export default function AgentTraceDrawer({
                   )}
 
                   {cleanText && (
-                    <p className="mt-1 text-[11px] text-slate-200 whitespace-pre-wrap">
+                    <p className="mt-1 text-[11px] text-neutral-200 whitespace-pre-wrap">
                       {cleanText}
                     </p>
                   )}

@@ -34,7 +34,7 @@ export default function RootLayout({
       lang="en"
       className={`${jakartaSans.variable} ${jetbrainsMono.variable} ${notoNastaliqUrdu.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#FDF6E9] text-[#2D1F0E] font-sans">
+      <body className="min-h-full bg-[#F7F7F5] text-[#1C1917] font-sans">
         {children}
       </body>
     </html>

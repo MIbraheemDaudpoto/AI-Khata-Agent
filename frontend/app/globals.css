@@ -6,6 +6,76 @@
   --font-urdu: var(--font-urdu);
 }
 
+:root {
+  /* Khata Agent design tokens — professional fintech SaaS */
+  --khata-bg: #f7f7f5;
+  --khata-surface: #ffffff;
+  --khata-border: #e6e3dc;
+  --khata-border-strong: #d8d4cb;
+  --khata-ink: #1c1917;
+  --khata-body: #44403c;
+  --khata-muted: #78716c;
+  --khata-emerald-deep: #0a513b;
+  --khata-emerald: #0f6b4e;
+  --khata-emerald-bright: #15805d;
+  --khata-amber: #d97706;
+  --khata-amber-wash: #fef3c7;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--khata-bg);
+  color: var(--khata-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(15, 107, 78, 0.18);
+}
+
+/* Soft layered card shadow (replaces hard offset shadows) */
+.khata-card-shadow {
+  box-shadow:
+    0 1px 2px rgba(28, 25, 23, 0.05),
+    0 8px 24px -12px rgba(28, 25, 23, 0.14);
+}
+
+.khata-card-shadow-hover {
+  transition:
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+.khata-card-shadow-hover:hover {
+  box-shadow:
+    0 2px 4px rgba(28, 25, 23, 0.06),
+    0 14px 32px -12px rgba(28, 25, 23, 0.18);
+}
+
+/* Consistent focus rings for keyboard users */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid rgba(15, 107, 78, 0.55);
+  outline-offset: 2px;
+}
+
+/* Slim, neutral scrollbars inside panels */
+.khata-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d8d4cb transparent;
+}
+.khata-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.khata-scroll::-webkit-scrollbar-thumb {
+  background: #d8d4cb;
+  border-radius: 999px;
+}
+
 .urdu-nastaliq,
 [lang="ur"] {
   font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
@@ -54,25 +124,12 @@
   }
 }
 
-:root {
-  --bazaar-cream: #FDF6E9;
-  --bazaar-paper: #FFFEF8;
-  --bazaar-border: #E8DCC3;
-  --bazaar-ink: #2D1F0E;
-  --bazaar-body: #44403C;
-  --bazaar-emerald-deep: #0A513B;
-  --bazaar-emerald: #0F6B4E;
-  --bazaar-amber: #D97706;
-  --bazaar-gold: #C9A227;
-  --bazaar-amber-wash: #FEF3C7;
-}
-
 .khata-skeleton {
   background: linear-gradient(
     90deg,
-    #EDE3C8 25%,
-    #F7EED6 50%,
-    #EDE3C8 75%
+    #eceae4 25%,
+    #f5f4f0 50%,
+    #eceae4 75%
   );
   background-size: 200% 100%;
   animation: khata-shimmer 1.6s ease-in-out infinite;
@@ -97,4 +154,19 @@
   );
   background-size: 28px 28px;
   animation: khata-stripes 0.8s linear infinite;
+}
+
+@keyframes khata-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.khata-fade-up {
+  animation: khata-fade-up 240ms ease both;
 }

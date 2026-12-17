@@ -176,7 +176,7 @@ export default function ClosingSummaryModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg khata-fade-up rounded-t-3xl sm:rounded-2xl bg-white shadow-2xl border border-[#E6E3DC] max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
@@ -194,7 +194,7 @@ export default function ClosingSummaryModal({
           <button
             type="button"
             onClick={handleClose}
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+            className="inline-flex items-center gap-1 rounded-full border border-[#E6E3DC] bg-[#F7F7F5] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-[#F1EFE9] hover:text-slate-900"
             aria-label="Band karein"
           >
             <X className="h-4 w-4" />
@@ -209,7 +209,7 @@ export default function ClosingSummaryModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-full min-h-[44px] rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="w-full min-h-[44px] rounded-2xl border border-[#D8D4CB] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-[#F7F7F5]"
               >
                 Wapas Khate Par Jayein
               </button>
@@ -217,7 +217,7 @@ export default function ClosingSummaryModal({
           ) : (
             <>
               {/* Ledger & Roznamcha Date Picker */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6E3DC] bg-[#F7F7F5] px-3.5 py-2.5">
                 <label
                   htmlFor="closing-date-picker"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700"
@@ -243,7 +243,7 @@ export default function ClosingSummaryModal({
                       }
                       setSelectedDate(nextDate);
                     }}
-                    className="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-[#0F6B4E] focus:outline-none"
+                    className="rounded-xl border border-[#D8D4CB] bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-[#0F6B4E] focus:outline-none"
                   />
                   {!isToday && (
                     <button
@@ -330,7 +330,7 @@ export default function ClosingSummaryModal({
 
               {/* Payment breakdown */}
               {Object.keys(dayStats.paymentByMethod).length > 0 && (
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                <div className="rounded-2xl border border-[#E6E3DC] bg-[#F7F7F5] p-3.5">
                   <h3 className="text-xs font-semibold text-slate-700 mb-2">
                     Payments by Method
                   </h3>
@@ -338,7 +338,7 @@ export default function ClosingSummaryModal({
                     {Object.entries(dayStats.paymentByMethod).map(([method, amt]) => (
                       <span
                         key={method}
-                        className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 tabular-nums"
+                        className="rounded-full border border-[#E6E3DC] bg-white px-3 py-1 text-xs font-semibold text-slate-800 tabular-nums"
                       >
                         {method}: Rs. {amt.toLocaleString("en-PK")}
                       </span>
@@ -348,7 +348,7 @@ export default function ClosingSummaryModal({
               )}
 
               {/* Totals & Overdue Alert */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2">
+              <div className="rounded-2xl border border-[#E6E3DC] bg-white p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-slate-600">
                     {isToday ? "Total Outstanding Khata" : `Total Outstanding Khata (${activeDate})`}
@@ -427,7 +427,7 @@ export default function ClosingSummaryModal({
                       <div
                         key={tx.txId}
                         data-testid="day-ledger-row"
-                        className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+                        className="flex items-center justify-between rounded-xl border border-slate-100 bg-[#F7F7F5] px-3 py-2 text-xs"
                       >
                         <div>
                           <div className="font-semibold text-slate-900">
@@ -464,7 +464,7 @@ export default function ClosingSummaryModal({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="flex w-full min-h-[46px] items-center justify-center rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 transition"
+                  className="flex w-full min-h-[46px] items-center justify-center rounded-2xl border border-[#D8D4CB] bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-[#F7F7F5] transition"
                 >
                   Wapas Khate Par Jayein
                 </button>

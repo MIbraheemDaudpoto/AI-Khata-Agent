@@ -617,7 +617,24 @@ export default function VoiceAssistantPanel({
   };
 
   return (
-    <section className="rounded-3xl bg-[#FFFEF8] border border-[#E8DCC3] shadow-sm p-4 sm:p-5 space-y-4">
+    <section className="khata-card-shadow rounded-2xl bg-white border border-[#E6E3DC] p-4 sm:p-5 space-y-4">
+      <div className="flex items-center justify-between gap-2 border-b border-[#F1EFE9] pb-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+          </span>
+          <h2 className="text-sm font-extrabold tracking-tight text-[#1C1917]">
+            AI Munshi
+          </h2>
+          <span className="hidden sm:inline text-xs font-medium text-[#A8A29E] truncate">
+            Bol do, likh diya — bas confirm kar lo
+          </span>
+        </div>
+        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800 ring-1 ring-emerald-100">
+          Voice-first
+        </span>
+      </div>
       <input
         ref={fileInputRef}
         type="file"
@@ -642,12 +659,12 @@ export default function VoiceAssistantPanel({
               onPointerCancel={handlePointerCancelOrLeave}
               disabled={isLoading}
               aria-label="Hold or tap to talk to Khata Agent"
-              className={`relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full shadow-lg transition-transform select-none touch-none ${
+              className={`relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full ring-8 ring-emerald-50 shadow-lg transition-all select-none touch-none ${
                 isRecording
                   ? "scale-95 bg-rose-600 text-white shadow-rose-500/30"
                   : isLoading
                   ? "bg-emerald-700/60 text-white cursor-wait"
-                  : "bg-gradient-to-br from-[#0F6B4E] to-[#094733] text-white hover:scale-[1.03] active:scale-95 shadow-emerald-900/25"
+                  : "bg-gradient-to-br from-[#15805D] via-[#0F6B4E] to-[#0A513B] text-white hover:scale-[1.03] hover:shadow-xl hover:shadow-emerald-900/25 active:scale-95 shadow-emerald-900/25"
               }`}
             >
               {isLoading ? (
@@ -674,7 +691,7 @@ export default function VoiceAssistantPanel({
             type="button"
             disabled={isLoading || isRecording}
             onClick={() => fileInputRef.current?.click()}
-            className="flex h-20 w-24 flex-col items-center justify-center rounded-2xl border border-emerald-900/15 bg-emerald-50/90 px-2 text-emerald-950 shadow-xs transition hover:bg-emerald-100 active:scale-95 disabled:opacity-50"
+            className="flex h-20 w-24 flex-col items-center justify-center rounded-2xl border border-[#E6E3DC] bg-white px-2 text-[#1C1917] shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/60 active:scale-95 disabled:opacity-50"
             aria-label="Scan handwritten parcha or bill photo"
           >
             <Camera className="h-6 w-6 text-[#0F6B4E]" />
@@ -684,14 +701,14 @@ export default function VoiceAssistantPanel({
           </button>
         </div>
 
-        <p className="mt-2.5 text-sm font-semibold text-[#2D1F0E]">
+        <p className="mt-3 text-[15px] font-bold tracking-tight text-[#1C1917]">
           {isRecording
             ? tapLockedRecording
               ? `Sun raha hoon (${remainingMicSec}s baqi) — bhejney ke liye dobara tap karein`
               : `Sun raha hoon (${remainingMicSec}s baqi) — chhor dein jab baat poori ho`
             : "Bolein ya parcha / bill ki photo scan karein"}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="mt-0.5 text-xs font-medium text-[#A8A29E]">
           Maslan: &ldquo;Bilal ko 1000 ka atta likh do&rdquo; ya &ldquo;Aaj 500 petrol kharch likh do&rdquo;
         </p>
       </div>
@@ -766,13 +783,13 @@ export default function VoiceAssistantPanel({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Ya yahan likhein (e.g. Aaj 500 petrol kharch likh do)..."
-          className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
+          className="min-w-0 flex-1 rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3.5 py-2.5 text-sm text-[#1C1917] shadow-inner placeholder:text-[#A8A29E] focus:border-[#0F6B4E] focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
           disabled={isLoading || transactionState === "saving"}
         />
         <button
           type="submit"
           disabled={isLoading || (!inputText.trim() && !attachedImage)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0F6B4E] text-white transition hover:bg-[#0B553D] disabled:opacity-40"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F6B4E] text-white shadow-sm transition hover:bg-[#0A513B] active:scale-95 disabled:opacity-40"
           aria-label="Send message"
         >
           <Send className="h-4 w-4" />
@@ -787,7 +804,7 @@ export default function VoiceAssistantPanel({
             type="button"
             disabled={isLoading}
             onClick={() => onSendTurn({ text: chip })}
-            className="inline-flex items-center gap-1 rounded-full border border-emerald-800/15 bg-emerald-50/80 px-2.5 py-1 text-[11px] font-medium text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E3DC] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#44403C] shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 active:scale-95 disabled:opacity-50"
           >
             <Sparkles className="h-3 w-3 text-emerald-700" />
             {chip}
@@ -837,7 +854,7 @@ export default function VoiceAssistantPanel({
                 <button
                   type="button"
                   onClick={() => textInputRef.current?.focus()}
-                  className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-100"
+                  className="rounded-lg border border-[#D8D4CB] bg-[#F7F7F5] px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-[#F1EFE9]"
                 >
                   Text se Likhein
                 </button>
@@ -854,7 +871,7 @@ export default function VoiceAssistantPanel({
                   <button
                     type="button"
                     onClick={onRefreshLedger}
-                    className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-100"
+                    className="rounded-lg border border-[#D8D4CB] bg-[#F7F7F5] px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-[#F1EFE9]"
                   >
                     Khata Refresh Karein
                   </button>
@@ -869,12 +886,12 @@ export default function VoiceAssistantPanel({
       {pastTurns.length > 0 && (
         <div
           data-testid="guzishta-baatein"
-          className="rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden"
+          className="rounded-2xl border border-[#E6E3DC] bg-[#F7F7F5] overflow-hidden"
         >
           <button
             type="button"
             onClick={() => setHistoryOpen((v) => !v)}
-            className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-slate-100/70 transition"
+            className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-[#F1EFE9]/70 transition"
           >
             <div className="flex items-center gap-2">
               <History className="h-4 w-4 text-[#0F6B4E]" />
@@ -893,7 +910,7 @@ export default function VoiceAssistantPanel({
           </button>
 
           {historyOpen && (
-            <div className="border-t border-slate-200/80 px-3 py-2.5 space-y-3 max-h-80 overflow-y-auto">
+            <div className="border-t border-[#E6E3DC]/80 px-3 py-2.5 space-y-3 max-h-80 overflow-y-auto">
               {groupedPastTurns.map((group) => (
                 <div key={group.dateKey} className="space-y-1.5">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-1">
@@ -919,7 +936,7 @@ export default function VoiceAssistantPanel({
                         <div
                           key={turn.turn_id}
                           data-testid="past-turn-item"
-                          className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+                          className="rounded-xl border border-[#E6E3DC] bg-white overflow-hidden"
                         >
                           <button
                             type="button"
@@ -930,7 +947,7 @@ export default function VoiceAssistantPanel({
                                 onSelectTurnTrace(turn);
                               }
                             }}
-                            className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left hover:bg-slate-50/80 transition"
+                            className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left hover:bg-[#F7F7F5]/80 transition"
                           >
                             <div className="min-w-0 flex-1 space-y-1">
                               <div className="text-xs font-semibold text-slate-900 truncate">
@@ -960,7 +977,7 @@ export default function VoiceAssistantPanel({
                             <div
                               dir="ltr"
                               data-testid="past-turn-expanded"
-                              className="border-t border-[#E8DCC3] bg-[#FDF6E9] px-3 py-2.5 text-xs text-[#2D1F0E] space-y-2"
+                              className="border-t border-[#E6E3DC] bg-[#F7F7F5] px-3 py-2.5 text-xs text-[#1C1917] space-y-2"
                             >
                               <div className="text-[10px] text-slate-400 tabular-nums">
                                 {formatPktDateTime(turn.created_at)}
@@ -1017,10 +1034,10 @@ export default function VoiceAssistantPanel({
 
       {/* Live Agent Reply Bubble */}
       {(lastUserPrompt || agentReply) && (
-        <div className="space-y-2.5 rounded-2xl border border-[#E8DCC3] bg-[#FDF6E9] p-3.5">
+        <div className="space-y-3 rounded-2xl border border-[#E6E3DC] bg-[#F7F7F5] p-3.5 sm:p-4">
           {lastUserPrompt && (
             <div className="flex justify-end">
-              <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-[#0F6B4E] px-3.5 py-2 text-xs sm:text-sm text-white shadow-xs">
+              <div className="max-w-[85%] rounded-2xl rounded-br-md bg-[#0F6B4E] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-white shadow-sm">
                 {lastUserPrompt}
               </div>
             </div>
@@ -1029,7 +1046,7 @@ export default function VoiceAssistantPanel({
           {(isLoading || liveSteps.length > 0) && (
             <div
               data-testid="agent-staged-progress"
-              className="rounded-xl border border-emerald-200/90 bg-white px-3 py-2.5 text-xs text-slate-700 space-y-2"
+              className="khata-card-shadow rounded-xl border border-emerald-200/80 bg-white px-3.5 py-3 text-xs text-slate-700 space-y-2"
             >
               {isLoading && (
                 <div className="space-y-2">
@@ -1050,7 +1067,7 @@ export default function VoiceAssistantPanel({
                       <button
                         type="button"
                         onClick={onCancelTurn}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 active:scale-95 transition"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#D8D4CB] bg-[#F7F7F5] px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-[#F1EFE9] active:scale-95 transition"
                       >
                         <X className="h-3 w-3 text-rose-600" />
                         Cancel
@@ -1139,11 +1156,11 @@ export default function VoiceAssistantPanel({
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-900">
+                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-100">
                     Munshi AI
                   </span>
                   {a2aDelegated && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-100">
                       <Waypoints className="h-3 w-3" />
                       A2A → recovery_agent
                     </span>
@@ -1158,7 +1175,7 @@ export default function VoiceAssistantPanel({
                     className={`rounded-full px-2 py-1 text-[10px] font-medium border transition ${
                       autoSpeak
                         ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                        : "border-slate-200 bg-white text-slate-500"
+                        : "border-[#E6E3DC] bg-white text-slate-500"
                     }`}
                   >
                     {autoSpeak ? "Auto TTS" : "Muted"}
@@ -1175,7 +1192,7 @@ export default function VoiceAssistantPanel({
                     className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
                       isSpeaking
                         ? "border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                        : "border-[#E6E3DC] bg-white text-slate-700 hover:bg-[#F1EFE9]"
                     }`}
                   >
                     {isSpeaking ? (
@@ -1195,7 +1212,7 @@ export default function VoiceAssistantPanel({
 
               <div
                 dir="ltr"
-                className="rounded-2xl rounded-tl-sm border border-[#E8DCC3] bg-[#FFFEF8] px-3.5 py-3 text-sm leading-relaxed text-[#2D1F0E] shadow-2xs space-y-2"
+                className="khata-card-shadow rounded-2xl rounded-tl-md border border-[#E6E3DC] bg-white px-4 py-3.5 text-sm leading-relaxed text-[#1C1917] space-y-2"
               >
                 <ReactMarkdown
                   components={{
@@ -1222,7 +1239,7 @@ export default function VoiceAssistantPanel({
                       <ol className="list-decimal pl-4 space-y-1 text-sm">{children}</ol>
                     ),
                     li: ({ children }) => <li className="leading-snug">{children}</li>,
-                    hr: () => <hr className="border-slate-200 my-1.5" />,
+                    hr: () => <hr className="border-[#E6E3DC] my-1.5" />,
                   }}
                 >
                   {agentReply}
@@ -1231,7 +1248,7 @@ export default function VoiceAssistantPanel({
               {spokenReply && /[\u0600-\u06FF]/.test(spokenReply) && (
                 <div
                   lang="ur"
-                  className="urdu-nastaliq rounded-xl border border-slate-200/70 bg-white/80 text-xs text-slate-700"
+                  className="urdu-nastaliq rounded-xl border border-[#E6E3DC]/70 bg-white/80 text-xs text-slate-700"
                 >
                   {spokenReply}
                 </div>
@@ -1246,7 +1263,7 @@ export default function VoiceAssistantPanel({
         <div
           dir="ltr"
           data-testid="disambiguation-action-card"
-          className="rounded-2xl border-2 border-amber-400/50 bg-amber-50/60 p-3.5 shadow-xs space-y-2.5"
+          className="khata-fade-up khata-card-shadow rounded-2xl border border-amber-300/80 bg-amber-50/70 p-4 space-y-3"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-amber-950">
@@ -1271,7 +1288,7 @@ export default function VoiceAssistantPanel({
                   onDismissActionCard?.();
                   onSendTurn({ text: `${choice.name} (${choice.area}, id: ${choice.id})` });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-2xs transition hover:border-[#0F6B4E] hover:bg-emerald-50 active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm transition hover:border-[#0F6B4E] hover:bg-emerald-50 active:scale-95"
               >
                 <span>{choice.name}</span>
                 {choice.area && <span className="text-slate-500 font-medium">{choice.area}</span>}
@@ -1288,7 +1305,7 @@ export default function VoiceAssistantPanel({
         <div
           dir="ltr"
           data-testid="delete-confirm-action-card"
-          className="rounded-2xl border-2 border-rose-300 bg-rose-50/70 p-3.5 shadow-xs space-y-2.5"
+          className="khata-fade-up khata-card-shadow rounded-2xl border border-rose-300/80 bg-rose-50/70 p-4 space-y-3"
         >
           <div className="text-xs font-extrabold text-rose-950">
             Customer Delete Confirmation: {activeActionCard.customer_name}
@@ -1301,7 +1318,7 @@ export default function VoiceAssistantPanel({
             <button
               type="button"
               onClick={() => onDismissActionCard?.()}
-              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 active:scale-95 transition"
+              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D8D4CB] bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-[#F7F7F5] active:scale-95 transition"
             >
               <X className="h-4 w-4" />
               Cancel
@@ -1329,7 +1346,7 @@ export default function VoiceAssistantPanel({
         <div
           dir="ltr"
           data-testid="proposal-review-card"
-          className="rounded-2xl border-2 border-[#0A513B]/30 bg-[#FFFEF8] p-4 shadow-sm space-y-3"
+          className="khata-fade-up rounded-2xl border border-emerald-200 bg-white p-4 shadow-md ring-4 ring-emerald-600/5 space-y-3"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -1387,7 +1404,7 @@ export default function VoiceAssistantPanel({
           </div>
 
           {/* Line Items */}
-          <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 divide-y divide-slate-200/70">
+          <div className="rounded-xl border border-[#E6E3DC]/90 bg-[#F7F7F5]/70 divide-y divide-slate-200/70">
             {activeProposal.items.map((item, idx) => (
               <div
                 key={`${item.name}-${idx}`}
@@ -1408,7 +1425,7 @@ export default function VoiceAssistantPanel({
 
           {/* Balance & Credit-Limit Position */}
           {activeProposal.new_balance !== null && (
-            <div className="rounded-xl border border-[#E8DCC3] bg-[#FDF6E9] p-3 space-y-2">
+            <div className="rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] p-3 space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="font-semibold text-slate-700">Naya Balance (confirm ke baad)</span>
                 <span className="font-extrabold text-slate-950">
@@ -1512,7 +1529,7 @@ export default function VoiceAssistantPanel({
                         onDiscardProposal();
                         textInputRef.current?.focus();
                       }}
-                      className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-100"
+                      className="rounded-lg border border-[#D8D4CB] bg-[#F7F7F5] px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-[#F1EFE9]"
                     >
                       Naye Sire Se Bolein
                     </button>
@@ -1520,7 +1537,7 @@ export default function VoiceAssistantPanel({
                       <button
                         type="button"
                         onClick={onRefreshLedger}
-                        className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-100"
+                        className="rounded-lg border border-[#D8D4CB] bg-[#F7F7F5] px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-[#F1EFE9]"
                       >
                         Khata Refresh Karein
                       </button>
@@ -1541,7 +1558,7 @@ export default function VoiceAssistantPanel({
                 onDiscardProposal();
                 textInputRef.current?.focus();
               }}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800 hover:bg-slate-100 active:scale-[0.99]"
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#D8D4CB] bg-[#F7F7F5] px-4 py-3 text-sm font-bold text-slate-800 hover:bg-[#F1EFE9] active:scale-[0.99]"
             >
               Dobara Entry Bolein / Likhein
             </button>
@@ -1607,7 +1624,7 @@ export default function VoiceAssistantPanel({
                   onDiscardProposal();
                   textInputRef.current?.focus();
                 }}
-                className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-sm font-extrabold text-slate-800 transition hover:bg-slate-100 active:scale-95 disabled:opacity-50"
+                className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#D8D4CB] bg-white px-4 py-3 text-sm font-extrabold text-slate-800 transition hover:bg-[#F1EFE9] active:scale-95 disabled:opacity-50"
               >
                 <X className="h-4 w-4 text-rose-600" />
                 Ghalat hai
@@ -1652,7 +1669,7 @@ export default function VoiceAssistantPanel({
           <div
             dir="ltr"
             data-testid="confirmed-receipt-card"
-            className="rounded-2xl border-2 border-emerald-500/40 bg-emerald-50/90 p-4 shadow-xs space-y-3"
+            className="khata-fade-up khata-card-shadow rounded-2xl border border-emerald-300/70 bg-emerald-50/70 p-4 space-y-3"
           >
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-start gap-2.5 min-w-0">
@@ -1772,7 +1789,7 @@ export default function VoiceAssistantPanel({
                 type="button"
                 data-testid="download-receipt-png"
                 onClick={() => downloadReceiptPng(confirmedReceipt)}
-                className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#0A513B] bg-[#0F6B4E] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-[3px_3px_0px_#0A513B] hover:bg-[#0A513B] active:scale-95 transition"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#0A513B] bg-[#0F6B4E] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white khata-card-shadow hover:bg-[#0A513B] active:scale-95 transition"
               >
                 <Download className="h-4 w-4 shrink-0" />
                 Receipt PNG Download karein
@@ -1783,7 +1800,7 @@ export default function VoiceAssistantPanel({
                   type="button"
                   data-testid="copy-receipt-button"
                   onClick={handleCopyReceipt}
-                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-emerald-700/35 bg-white px-4 py-2.5 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100 active:scale-95 transition"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-700/35 bg-white px-4 py-2.5 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100 active:scale-95 transition"
                 >
                   <Copy className="h-4 w-4 shrink-0 text-[#0F6B4E]" />
                   Copy WhatsApp
@@ -1795,7 +1812,7 @@ export default function VoiceAssistantPanel({
                     href={`https://wa.me/${waDigits}?text=${encodeURIComponent(shareText)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-2xs hover:bg-[#1EBE5D] active:scale-95 transition"
+                    className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm hover:bg-[#1EBE5D] active:scale-95 transition"
                   >
                     <MessageCircle className="h-4 w-4 shrink-0" />
                     Share to WhatsApp

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Check,
+  ChevronDown,
   Copy,
   Download,
   Eye,
@@ -39,6 +40,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
   const [backupCopied, setBackupCopied] = useState(true);
   const [copySuccessMsg, setCopySuccessMsg] = useState<string | null>(null);
 
+  const [expanded, setExpanded] = useState(false);
   const [restoreInput, setRestoreInput] = useState("");
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -143,28 +145,50 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
   return (
     <section
       data-testid="dukaan-backup-card"
-      className="rounded-2xl border border-[#E8DCC3] bg-[#FFFEF8] p-4 shadow-2xs space-y-4"
+      className="khata-card-shadow rounded-2xl border border-[#E6E3DC] bg-white"
     >
-      {/* Header */}
-      <div className="flex items-start gap-2.5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0A513B] text-white">
+      {/* Compact header — expands to the full backup/restore tools */}
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+        className="flex w-full items-center gap-3 px-4 py-3 text-left"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#0A513B] ring-1 ring-emerald-100">
           <KeyRound className="h-4 w-4" />
-        </div>
-        <div className="min-w-0 space-y-1">
-          <h2 className="text-sm sm:text-base font-extrabold text-[#2D1F0E]">
-            Dukaan Backup — Apni dukaan sambhal ke rakhein
-          </h2>
-          <p className="text-xs leading-relaxed text-[#44403C]">
-            Ye code aapki dukaan ki chabi hai. Browser ya phone badla to ye code daal ke dukaan wapas milegi. Code kisi ko mat dein — jiske paas code hai, uske paas aapka khata hai.
-          </p>
-        </div>
-      </div>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-extrabold tracking-tight text-[#1C1917]">
+            Dukaan Backup
+            {!backupCopied && (
+              <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200 align-middle">
+                Backup nahi liya
+              </span>
+            )}
+          </span>
+          <span className="block truncate text-xs font-medium text-[#78716C]">
+            Dukaan code sambhal ke rakhein — phone/browser badle to khata wapas milega
+          </span>
+        </span>
+        <code className="hidden sm:block shrink-0 rounded-lg bg-[#F7F7F5] px-2 py-1 font-mono text-[11px] font-bold text-[#78716C]">
+          {shopId ? maskShopCode(shopId) : "••••-••••"}
+        </code>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-[#A8A29E] transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {expanded && (
+      <div className="khata-fade-up space-y-4 border-t border-[#F1EFE9] px-4 pb-4 pt-3.5">
+      <p className="text-xs leading-relaxed text-[#78716C]">
+        Ye code aapki dukaan ki chabi hai. Browser ya phone badla to ye code daal ke dukaan wapas milegi. Code kisi ko mat dein — jiske paas code hai, uske paas aapka khata hai.
+      </p>
 
       {/* Gentle non-blocking reminder if never copied */}
       {!backupCopied && (
         <div
           data-testid="backup-amber-reminder"
-          className="flex items-center gap-2 rounded-xl border border-[#D97706]/40 bg-[#FEF3C7] px-3 py-2 text-xs font-bold text-[#2D1F0E]"
+          className="flex items-center gap-2 rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900"
         >
           <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
           <span>Backup abhi tak nahi liya — Code Copy Karein</span>
@@ -173,10 +197,10 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
 
       {/* Shop Code Display + Actions */}
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E8DCC3] bg-[#FDF6E9] px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] px-3 py-2.5">
           <code
             data-testid="shop-code-display"
-            className="min-w-0 truncate font-mono text-xs font-bold text-[#2D1F0E] select-all"
+            className="min-w-0 truncate font-mono text-xs font-bold text-[#1C1917] select-all"
           >
             {shopId ? (revealCode ? shopId : maskShopCode(shopId)) : "••••••••-••••-••••"}
           </code>
@@ -184,7 +208,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
             type="button"
             onClick={() => setRevealCode((v) => !v)}
             data-testid="toggle-reveal-code"
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E8DCC3] bg-[#FFFEF8] px-2.5 py-1.5 text-[11px] font-bold text-[#2D1F0E] hover:bg-[#F5EBDC]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E6E3DC] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#44403C] transition hover:bg-[#F1EFE9]"
           >
             {revealCode ? (
               <>
@@ -205,7 +229,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
             type="button"
             data-testid="copy-shop-code-btn"
             onClick={handleCopyCode}
-            className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A513B] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-[#0F6B4E] active:scale-95 transition"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F6B4E] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#0A513B] active:scale-95 transition"
           >
             <Copy className="h-4 w-4 shrink-0" />
             Code Copy Karein
@@ -216,7 +240,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
             data-testid="backup-csv-btn"
             onClick={() => exportRoznamchaCsv(transactions)}
             disabled={transactions.length === 0}
-            className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#0A513B] bg-[#FFFEF8] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#0A513B] hover:bg-[#FDF6E9] active:scale-95 transition disabled:opacity-50"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#D8D4CB] bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1C1917] shadow-sm hover:bg-[#F7F7F5] active:scale-95 transition disabled:opacity-50"
           >
             <Download className="h-4 w-4 shrink-0" />
             Backup Download Karein (CSV)
@@ -235,14 +259,14 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
       </div>
 
       {/* Restore Section */}
-      <div className="border-t border-[#E8DCC3] pt-3.5 space-y-2.5">
-        <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-[#2D1F0E]">
+      <div className="border-t border-[#F1EFE9] pt-3.5 space-y-2.5">
+        <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#78716C]">
           <RotateCcw className="h-3.5 w-3.5 text-[#0F6B4E]" />
           Dukaan Wapas Lao
         </div>
         <label
           htmlFor="restore-shop-code-input"
-          className="block text-xs font-semibold text-[#44403C]"
+          className="block text-xs font-semibold text-[#78716C]"
         >
           Dukaan Code yahan paste karein
         </label>
@@ -257,13 +281,13 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
               if (restoreError) setRestoreError(null);
             }}
             placeholder="e.g. 8f3a1c2d-..."
-            className="min-h-[48px] flex-1 rounded-xl border border-[#E8DCC3] bg-[#FDF6E9] px-3 py-2 font-mono text-xs text-[#2D1F0E] placeholder:text-[#78716C] focus:border-[#0F6B4E] focus:outline-none"
+            className="min-h-[48px] flex-1 rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 font-mono text-xs text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#0F6B4E] focus:outline-none focus:ring-4 focus:ring-emerald-600/10 transition"
           />
           <button
             type="button"
             data-testid="restore-shop-btn"
             onClick={handleRequestRestore}
-            className="min-h-[48px] inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0F6B4E] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-[#0A513B] active:scale-95 transition"
+            className="min-h-[48px] inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0F6B4E] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#0A513B] active:scale-95 transition"
           >
             <RotateCcw className="h-4 w-4 shrink-0" />
             Dukaan Load Karein
@@ -280,6 +304,9 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
         )}
       </div>
 
+      </div>
+      )}
+
       {/* Restore Confirmation Dialog */}
       {confirmOpen && (
         <div
@@ -293,10 +320,10 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
             aria-modal="true"
             data-testid="restore-confirm-dialog"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border-2 border-[#0A513B] bg-[#FFFEF8] p-4 sm:p-5 shadow-2xl space-y-4 mb-2 sm:mb-0"
+            className="khata-fade-up w-full max-w-md rounded-2xl border border-[#E6E3DC] bg-white p-5 shadow-2xl space-y-4 mb-2 sm:mb-0"
           >
             <div className="space-y-1.5">
-              <h3 className="text-base font-extrabold text-[#2D1F0E]">
+              <h3 className="text-base font-extrabold text-[#1C1917]">
                 Dukaan Load Karein?
               </h3>
               <p className="text-sm leading-relaxed text-[#44403C]">
@@ -311,7 +338,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
                 disabled={restoring}
                 onClick={() => setConfirmOpen(false)}
                 data-testid="restore-confirm-cancel"
-                className="min-h-[48px] flex-1 rounded-xl border-2 border-[#E8DCC3] bg-[#FDF6E9] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#2D1F0E] hover:bg-[#F5EBDC] active:scale-95 transition disabled:opacity-50"
+                className="min-h-[48px] flex-1 rounded-xl border border-[#D8D4CB] bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1C1917] shadow-sm hover:bg-[#F7F7F5] active:scale-95 transition disabled:opacity-50"
               >
                 Pehle Backup Lein / Cancel
               </button>
@@ -320,7 +347,7 @@ export default function DukaanBackupCard({ transactions }: DukaanBackupCardProps
                 disabled={restoring}
                 onClick={handleConfirmRestore}
                 data-testid="restore-confirm-submit"
-                className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0A513B] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-[#0F6B4E] active:scale-95 transition disabled:opacity-70"
+                className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F6B4E] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#0A513B] active:scale-95 transition disabled:opacity-70"
               >
                 {restoring ? (
                   <>

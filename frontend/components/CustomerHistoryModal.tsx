@@ -46,7 +46,7 @@ function HistoryRowCard({
   return (
     <div
       data-testid={testId}
-      className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs space-y-2"
+      className="rounded-2xl border border-[#E6E3DC] bg-white p-3.5 shadow-sm space-y-2"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
@@ -149,15 +149,15 @@ function CustomerHistoryModalContent({
       data-testid="customer-history-modal"
       className="fixed inset-0 z-50 flex items-end sm:items-stretch justify-center bg-slate-950/50 p-0 backdrop-blur-xs"
     >
-      <div className="flex w-full sm:h-full sm:w-full flex-col rounded-t-3xl sm:rounded-none bg-[#FDF6E9] sm:bg-[#FFFEF8] shadow-2xl border-t sm:border-0 border-[#E8DCC3] max-h-[92vh] sm:max-h-none overflow-hidden">
+      <div className="flex w-full sm:h-full sm:w-full flex-col rounded-t-3xl sm:rounded-none bg-[#F7F7F5] sm:bg-white shadow-2xl border-t sm:border-0 border-[#E6E3DC] max-h-[92vh] sm:max-h-none overflow-hidden">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-10 border-b border-slate-200 bg-white px-4 sm:px-6 py-3.5">
+        <div className="sticky top-0 z-10 border-b border-[#E6E3DC] bg-white px-4 sm:px-6 py-3.5">
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] text-slate-700 hover:bg-[#F1EFE9]"
                 aria-label="Wapas khate par jayein"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -184,7 +184,7 @@ function CustomerHistoryModalContent({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 shrink-0"
+              className="inline-flex items-center gap-1 rounded-full border border-[#E6E3DC] bg-[#F7F7F5] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-[#F1EFE9] shrink-0"
             >
               <X className="h-4 w-4" />
               Band Karein
@@ -193,7 +193,7 @@ function CustomerHistoryModalContent({
         </div>
 
         {/* Summary Banner + Mode Tabs */}
-        <div className="border-b border-[#E8DCC3] bg-[#FFFEF8] px-4 sm:px-6 py-3">
+        <div className="border-b border-[#E6E3DC] bg-white px-4 sm:px-6 py-3">
           <div className="mx-auto max-w-2xl space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -221,7 +221,7 @@ function CustomerHistoryModalContent({
                 onClick={() => setActiveTab("history")}
                 className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   activeTab === "history"
-                    ? "bg-white text-slate-950 shadow-2xs"
+                    ? "bg-white text-slate-950 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -233,7 +233,7 @@ function CustomerHistoryModalContent({
                 onClick={() => setActiveTab("statement")}
                 className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   activeTab === "statement"
-                    ? "bg-[#0F6B4E] text-white shadow-2xs"
+                    ? "bg-[#0F6B4E] text-white shadow-sm"
                     : "text-slate-700 hover:text-slate-950"
                 }`}
               >
@@ -251,7 +251,7 @@ function CustomerHistoryModalContent({
               rows.length === 0 ? (
                 <div
                   data-testid="customer-history-empty"
-                  className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-2"
+                  className="rounded-2xl border border-[#E6E3DC] bg-white p-8 text-center space-y-2"
                 >
                   <Receipt className="mx-auto h-7 w-7 text-slate-400" />
                   <div className="text-sm font-bold text-slate-800">Abhi tak koi entry nahi.</div>
@@ -265,7 +265,7 @@ function CustomerHistoryModalContent({
             ) : (
               <div data-testid="monthly-statement-view" className="space-y-3">
                 {/* Month Picker */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-3 space-y-2 shadow-2xs">
+                <div className="rounded-2xl border border-[#E6E3DC] bg-white p-3 space-y-2 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-700">Mahina chunein</span>
                     <div className="flex items-center gap-1">
@@ -274,7 +274,7 @@ function CustomerHistoryModalContent({
                         data-testid="stmt-prev-month"
                         aria-label="Pichla mahina"
                         onClick={() => setSelectedMonth((m) => shiftMonthKey(m, -1))}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] text-slate-700 hover:bg-[#F1EFE9]"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
@@ -285,14 +285,14 @@ function CustomerHistoryModalContent({
                         onChange={(e) => {
                           if (e.target.value) setSelectedMonth(e.target.value);
                         }}
-                        className="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-slate-900 tabular-nums focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
+                        className="h-8 rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] px-2.5 text-xs font-bold text-slate-900 tabular-nums focus:border-[#0F6B4E] focus:bg-white focus:outline-none"
                       />
                       <button
                         type="button"
                         data-testid="stmt-next-month"
                         aria-label="Agla mahina"
                         onClick={() => setSelectedMonth((m) => shiftMonthKey(m, 1))}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E3DC] bg-[#F7F7F5] text-slate-700 hover:bg-[#F1EFE9]"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
@@ -320,8 +320,8 @@ function CustomerHistoryModalContent({
                 </div>
 
                 {/* Statement Summary Card (5.3 parcha style) */}
-                <div className="rounded-2xl border-2 border-emerald-700/35 bg-white p-4 shadow-2xs space-y-3">
-                  <div className="text-center border-b border-dashed border-slate-300 pb-2.5">
+                <div className="rounded-2xl border border-emerald-700/35 bg-white p-4 shadow-sm space-y-3">
+                  <div className="text-center border-b border-dashed border-[#D8D4CB] pb-2.5">
                     <div className="urdu-nastaliq text-sm font-bold text-emerald-950" dir="rtl" lang="ur">
                       بسم اللہ کریانہ اسٹور — ماہانہ حساب
                     </div>
@@ -335,7 +335,7 @@ function CustomerHistoryModalContent({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                    <div className="rounded-xl border border-[#E6E3DC] bg-[#F7F7F5] p-2.5">
                       <div className="text-[11px] font-medium text-slate-500">Opening Baqaya</div>
                       <div
                         data-testid="stmt-opening"
@@ -393,7 +393,7 @@ function CustomerHistoryModalContent({
                         href={`https://wa.me/${waDigits}?text=${encodeURIComponent(shareText)}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-2xs hover:bg-[#1EBE5D] active:scale-95 transition"
+                        className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm hover:bg-[#1EBE5D] active:scale-95 transition"
                       >
                         <MessageCircle className="h-4 w-4" />
                         WhatsApp par bhejo
@@ -446,7 +446,7 @@ function CustomerHistoryModalContent({
                   {statement.rows.length === 0 ? (
                     <div
                       data-testid="monthly-statement-empty"
-                      className="rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-1.5"
+                      className="rounded-2xl border border-[#E6E3DC] bg-white p-6 text-center space-y-1.5"
                     >
                       <Receipt className="mx-auto h-6 w-6 text-slate-400" />
                       <div className="text-sm font-bold text-slate-800">
@@ -468,7 +468,7 @@ function CustomerHistoryModalContent({
         </div>
 
         {/* Sticky Footer Actions */}
-        <div className="border-t border-slate-200 bg-white px-4 sm:px-6 py-3">
+        <div className="border-t border-[#E6E3DC] bg-white px-4 sm:px-6 py-3">
           <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-2.5">
             <button
               type="button"
