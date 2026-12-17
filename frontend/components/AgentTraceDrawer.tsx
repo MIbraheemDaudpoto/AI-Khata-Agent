@@ -7,12 +7,14 @@ import {
   stripThoughtSignatures,
   stripThoughtSignatureText,
 } from "@/lib/format";
-import type { TraceStep } from "@/lib/types";
+import type { LiveExecutionStep, TraceStep } from "@/lib/types";
 
 interface AgentTraceDrawerProps {
   trace: TraceStep[];
   a2aDelegated: boolean;
   turnId?: string | null;
+  liveSteps?: LiveExecutionStep[];
+  isLoading?: boolean;
 }
 
 function formatStepTime(iso: string): string {
@@ -53,16 +55,19 @@ export default function AgentTraceDrawer({
   trace,
   a2aDelegated,
   turnId,
+  liveSteps = [],
+  isLoading = false,
 }: AgentTraceDrawerProps) {
   const [userOpenState, setUserOpenState] = useState<{
     turnKey: string;
     open: boolean;
   } | null>(null);
   const currentTurnKey = turnId || `len-${trace.length}`;
+  const showLive = isLoading && liveSteps.length > 0;
   const open =
     userOpenState && userOpenState.turnKey === currentTurnKey
       ? userOpenState.open
-      : trace.length > 0;
+      : trace.length > 0 || showLive;
   const oneLineTrail = useMemo(() => buildOneLineTrail(trace), [trace]);
 
   return (
@@ -78,7 +83,15 @@ export default function AgentTraceDrawer({
             <span className="text-xs sm:text-sm font-semibold tracking-tight">
               Agent &amp; A2A Trace
             </span>
-            {trace.length > 0 ? (
+            {showLive ? (
+              <span
+                data-testid="trace-step-count"
+                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 text-[11px] font-mono tabular-nums text-emerald-300"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {liveSteps.length} {liveSteps.length === 1 ? "step" : "steps"} · live
+              </span>
+            ) : trace.length > 0 ? (
               <span
                 data-testid="trace-step-count"
                 className="rounded-full bg-neutral-800 px-2 py-0.5 text-[11px] font-mono tabular-nums text-neutral-300"
@@ -127,7 +140,63 @@ export default function AgentTraceDrawer({
 
       {open && (
         <div className="khata-scroll border-t border-neutral-800 px-4 py-3 space-y-2.5 max-h-80 overflow-y-auto">
-          {trace.length === 0 ? (
+          {showLive && trace.length === 0 ? (
+            liveSteps.map((step, idx) => {
+              const isA2A = step.status === "a2a" || step.agent === "recovery_agent";
+              return (
+                <div
+                  key={step.id || `live-${idx}`}
+                  data-testid="trace-live-step"
+                  className={`rounded-xl border p-2.5 text-xs font-mono ${
+                    isA2A
+                      ? "border-indigo-500/40 bg-indigo-950/40"
+                      : "border-neutral-700/80 bg-black/40"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-neutral-400 tabular-nums">#{step.step}</span>
+                      {isA2A ? (
+                        <Waypoints className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
+                      ) : (
+                        <Wrench className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                      )}
+                      <span className="font-semibold text-white truncate">{step.tool}</span>
+                      <span className="rounded bg-neutral-800 px-1.5 py-0.5 text-[10px] text-neutral-300">
+                        {step.agent}
+                      </span>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
+                        step.status === "running"
+                          ? "text-amber-300"
+                          : "text-emerald-300"
+                      }`}
+                    >
+                      {step.status === "running" ? (
+                        <>
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+                          chal raha hai…
+                        </>
+                      ) : typeof step.durationMs === "number" ? (
+                        `✓ ${step.durationMs}ms`
+                      ) : (
+                        "✓"
+                      )}
+                    </span>
+                  </div>
+                  {(step.detail || step.args) && (
+                    <div className="mt-1 text-[11px] text-neutral-400 break-words">
+                      {step.detail ||
+                        Object.entries(step.args || {})
+                          .map(([k, v]) => `${k}: ${String(v)}`)
+                          .join(" · ")}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          ) : trace.length === 0 ? (
             <p className="text-xs text-neutral-400 font-mono">
               No ADK tool calls yet. Speak or send a command above to inspect live ADK tool calls and A2A handoffs.
             </p>

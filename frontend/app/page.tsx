@@ -1013,7 +1013,13 @@ export default function KhataHomePage() {
             />
 
             {/* Collapsible Agent & A2A Trace Drawer */}
-            <AgentTraceDrawer trace={trace} a2aDelegated={a2aDelegated} turnId={activeTurnId} />
+            <AgentTraceDrawer
+              trace={trace}
+              a2aDelegated={a2aDelegated}
+              turnId={activeTurnId}
+              liveSteps={liveSteps}
+              isLoading={isLoading}
+            />
           </div>
 
           {/* RIGHT PANE: Live Auto-Syncing Shop Ledger */}
