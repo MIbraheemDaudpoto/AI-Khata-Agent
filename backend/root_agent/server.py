@@ -281,8 +281,8 @@ def _synthesize_edge_tts_sync(text: str) -> str | None:
 
     voice = os.getenv("KHATA_EDGE_TTS_VOICE", "ur-PK-AsadNeural")
 
-    async def _collect() -> bytes:
-        communicate = edge_tts.Communicate(text[:1200], voice)
+    async def _collect(attempt_voice: str) -> bytes:
+        communicate = edge_tts.Communicate(text[:1200], attempt_voice)
         chunks: list[bytes] = []
         async for chunk in communicate.stream():
             if chunk.get("type") == "audio" and chunk.get("data"):
@@ -291,16 +291,18 @@ def _synthesize_edge_tts_sync(text: str) -> str | None:
 
     # The Edge speech endpoint occasionally drops a connection; a couple of
     # quick retries keep the natural voice instead of falling back to the
-    # browser's robotic built-in voice.
+    # browser's robotic built-in voice. Later attempts switch to the female
+    # Urdu voice in case the first voice endpoint is the problem.
+    voices = [voice, voice, voice, "ur-PK-UzmaNeural", "ur-PK-UzmaNeural"]
     last_error: Exception | None = None
-    for attempt in range(3):
+    for attempt, attempt_voice in enumerate(voices):
         try:
-            audio = asyncio.run(_collect())
+            audio = asyncio.run(_collect(attempt_voice))
             if audio:
                 return base64.b64encode(audio).decode("ascii")
         except Exception as exc:  # noqa: BLE001 - retried below
             last_error = exc
-        if attempt < 2:
+        if attempt < len(voices) - 1:
             time.sleep(1.0 + attempt)
     if last_error is not None:
         raise last_error
@@ -317,6 +319,15 @@ def _synthesize_urdu_tts_sync(text: str) -> str | None:
     global _cloud_tts_unavailable
     if not text or not text.strip():
         return None
+    # Only try Cloud TTS when credentials are explicitly configured.
+    # Without them, credential discovery probes the cloud metadata server
+    # and hangs on the first turn after a cold start, which used to make
+    # the first spoken reply fall back to the browser's robotic voice.
+    if not (
+        os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+        or os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON")
+    ):
+        _cloud_tts_unavailable = True
     if not _cloud_tts_unavailable:
         try:
             voice_name = os.getenv("KHATA_TTS_VOICE", "ur-IN-Chirp3-HD-Aoede")
