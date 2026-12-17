@@ -767,12 +767,12 @@ function KhataHomeInner() {
               className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 text-xs font-bold text-[#0A513B] shadow-sm transition hover:bg-emerald-50 active:scale-95"
             >
               <CircleHelp className="h-4 w-4" aria-hidden />
-              Madad
+              <span className="hidden min-[420px]:inline">Madad</span>
             </button>
             <button
               type="button"
               onClick={handleOpenClosingSummary}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#0F6B4E] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0A513B] active:scale-95"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#0F6B4E] px-2.5 sm:px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0A513B] active:scale-95"
             >
               <Receipt className="h-3.5 w-3.5 text-amber-300" />
               Aaj ka Hisaab
